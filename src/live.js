@@ -11,23 +11,24 @@ const groups=[
   ['天然ガス CFD','OANDA:NATGASUSD'],['銅 CFD','OANDA:XCUUSD']]],
  ['crypto','暗号資産','',[['ビットコイン','COINBASE:BTCUSD'],['イーサリアム','COINBASE:ETHUSD']]]
 ]
-// Symbols offered in the large one-minute chart. Crypto comes first because it trades around the clock.
-const featured=['COINBASE:BTCUSD','COINBASE:ETHUSD','OANDA:USDJPY','OANDA:JP225YJPY','OANDA:NAS100USD','OANDA:XAUUSD']
+// Symbols offered in the large daily chart.
+const featured=['OANDA:JP225YJPY','OANDA:US30USD','OANDA:SPX500USD','OANDA:NAS100USD','OANDA:USDJPY','OANDA:XAUUSD','COINBASE:BTCUSD']
 const source='https://s3.tradingview.com/external-embedding/embed-widget-'
 const el=(tag,name,text)=>{const e=document.createElement(tag);if(name)e.className=name;if(text)e.textContent=text;return e}
 let range='1D'
 try{range=localStorage.getItem('range')||range}catch{}
 const cards=[]
-function embed(place,{name,symbol},widget,options){
+function embed(place,name,path,widget,options){
  const box=el('div','tradingview-widget-container'),inner=el('div','tradingview-widget-container__widget'),credit=el('div','tradingview-widget-copyright'),a=el('a','','チャート'),script=el('script')
- a.href='https://jp.tradingview.com/symbols/'+symbol.replace(':','-')+'/';a.rel='noopener nofollow';a.target='_blank'
- a.title=name+'のチャートを TradingView で開く';credit.append(a,' by TradingView')
+ a.href='https://jp.tradingview.com/'+path+'/';a.rel='noopener nofollow';a.target='_blank'
+ a.title=name+'を TradingView で開く';credit.append(a,' by TradingView')
  script.src=source+widget+'.js';script.async=true
- script.textContent=JSON.stringify({symbol,width:'100%',height:'100%',locale:'ja',autosize:true,...options})
+ script.textContent=JSON.stringify({width:'100%',height:'100%',locale:'ja',autosize:true,...options})
  script.onerror=()=>box.prepend(el('p','failed','チャートを読み込めませんでした。時間をおいて再読み込みしてください。'))
  box.append(inner,credit,script);place.replaceChildren(box)
 }
-function load(card){embed(card.box,card,'mini-symbol-overview',{dateRange:range,colorTheme:'dark',isTransparent:true,largeChartUrl:''});card.shown=range}
+const chart=(place,{name,symbol},widget,options)=>embed(place,name+'のチャート','symbols/'+symbol.replace(':','-'),widget,{symbol,...options})
+function load(card){chart(card.box,card,'mini-symbol-overview',{dateRange:range,colorTheme:'dark',isTransparent:true,largeChartUrl:''});card.shown=range}
 // Frames start only when they come near the screen, so the first view is quick on a phone.
 const seen=new IntersectionObserver(list=>{for(const e of list){const card=cards.find(c=>c.box===e.target);card.near=e.isIntersecting;if(card.near&&card.shown!==range)load(card)}},{rootMargin:'400px 0px'})
 const board=document.querySelector('#board')
@@ -41,10 +42,13 @@ const live=document.querySelector('#live .frame'),picks=document.querySelector('
 function feature(symbol){
  const card=cards.find(c=>c.symbol===symbol)
  for(const b of picks.children)b.setAttribute('aria-pressed',String(b.value===symbol))
- embed(live,card,'advanced-chart',{interval:'1',timezone:'Asia/Tokyo',theme:'dark',style:'1',backgroundColor:'#0c1622',gridColor:'#172536',allow_symbol_change:false,hide_side_toolbar:true,save_image:false})
+ chart(live,card,'advanced-chart',{interval:'D',timezone:'Asia/Tokyo',theme:'dark',style:'1',backgroundColor:'#0c1622',gridColor:'#172536',allow_symbol_change:false,hide_side_toolbar:true,save_image:false})
 }
 for(const symbol of featured){const b=el('button','',cards.find(c=>c.symbol===symbol).name);b.value=symbol;b.onclick=()=>feature(symbol);picks.append(b)}
 feature(featured[0])
+// One table whose figures change as prices arrive.
+embed(document.querySelector('#quotes .frame'),'市場の一覧','markets','market-quotes',{colorTheme:'dark',isTransparent:true,showSymbolLogo:true,
+ symbolsGroups:groups.map(([,title,,items])=>({name:title,symbols:items.map(([displayName,name])=>({name,displayName}))}))})
 const buttons=[...document.querySelectorAll('[data-range]')]
 function mark(){for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.range===range))}
 for(const b of buttons)b.onclick=()=>{range=b.dataset.range;try{localStorage.setItem('range',range)}catch{};mark();for(const c of cards)if(c.near)load(c)}
