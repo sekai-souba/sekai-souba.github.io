@@ -46,9 +46,10 @@ function feature(symbol){
 }
 for(const symbol of featured){const b=el('button','',cards.find(c=>c.symbol===symbol).name);b.value=symbol;b.onclick=()=>feature(symbol);picks.append(b)}
 feature(featured[0])
-// One table whose figures change as prices arrive.
-embed(document.querySelector('#quotes .frame'),'市場の一覧','markets','market-quotes',{colorTheme:'dark',isTransparent:true,showSymbolLogo:true,
+// One table whose figures change as prices arrive. It is below the charts, so it also waits until it comes near the screen.
+const quotes=document.querySelector('#quotes .frame'),table=()=>embed(quotes,'市場の一覧','markets','market-quotes',{colorTheme:'dark',isTransparent:true,showSymbolLogo:true,
  symbolsGroups:groups.map(([,title,,items])=>({name:title,symbols:items.map(([displayName,name])=>({name,displayName}))}))})
+new IntersectionObserver((list,watch)=>{if(list.some(e=>e.isIntersecting)){watch.disconnect();table()}},{rootMargin:'400px 0px'}).observe(quotes)
 const buttons=[...document.querySelectorAll('[data-range]')]
 function mark(){for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.range===range))}
 for(const b of buttons)b.onclick=()=>{range=b.dataset.range;try{localStorage.setItem('range',range)}catch{};mark();for(const c of cards)if(c.near)load(c)}
