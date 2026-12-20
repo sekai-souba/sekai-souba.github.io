@@ -1,0 +1,14 @@
+{
+ "note": "広告の設定。enabled を true にした枠だけがページに入る。全体の enabled が false の間は、どの枠も出ず空白も残らない。from と to は YYYY-MM-DD（日本時間、両端を含む）。有効にする前に、TradingView と GitHub Pages の利用条件を確認すること。",
+ "enabled": false,
+ "label": "広告",
+ "slots": [
+  {"id": "AD01", "name": "最上部", "position": "top", "device": "pc", "width": 728, "height": 90, "enabled": false, "from": null, "to": null, "code": ""},
+  {"id": "AD02", "name": "左側", "position": "left", "device": "pc", "width": 160, "height": 600, "enabled": false, "from": null, "to": null, "code": ""},
+  {"id": "AD03", "name": "株価指数と為替の間", "position": "middle", "device": "pc", "width": 728, "height": 90, "enabled": false, "from": null, "to": null, "code": ""},
+  {"id": "AD04", "name": "最下部", "position": "bottom", "device": "pc", "width": 970, "height": 90, "enabled": false, "from": null, "to": null, "code": ""},
+  {"id": "AD05", "name": "スマホ上部", "position": "top", "device": "mobile", "width": 320, "height": 50, "enabled": false, "from": null, "to": null, "code": ""},
+  {"id": "AD06", "name": "スマホ 指数一覧の下", "position": "middle", "device": "mobile", "width": 300, "height": 250, "enabled": false, "from": null, "to": null, "code": ""},
+  {"id": "AD07", "name": "スマホ 商品の下", "position": "commodities", "device": "mobile", "width": 300, "height": 250, "enabled": false, "from": null, "to": null, "code": ""}
+ ]
+}

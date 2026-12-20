@@ -4,21 +4,38 @@
 
 ## しくみ
 
-- `src/index.html` と `src/live.js` … リアルタイムのページ。TradingView 公式の埋め込みウィジェットを並べます。ウィジェットの値は読み取らず、保存もしません。
-- `src/daily.html` と `src/daily/` … 日次データのページ。
-- `scripts/update.mjs` … 公的機関の公表データを `data/` に取り込みます。取得に失敗した項目は保存済みの値を残し、画面にその旨を表示します。
-- `scripts/build.mjs` … `dist/` にサイトを組み立てます。
-- `site.json` … サイト名、Google Search Console の確認用の値、Cloudflare Web Analytics のトークン（どれも公開ページに載る値で、秘密ではありません）。
-- `.github/workflows/site.yml` … 日本時間 0:43、9:53、17:17 ごろに取り込みから公開まで行います（混雑時は遅れます）。
+| 場所 | 役割 |
+|---|---|
+| `src/index.html`、`src/top/` | トップ。標準・コンパクト・一覧・お気に入り・全画面の表示、並び替え、開場状況、発表予定 |
+| `src/pages/` | 日経平均・日米金利差・経済指標などの個別ページと、運営情報のページの文章 |
+| `src/daily.html`、`src/daily/` | 日次データのページ |
+| `src/lib/` | 画面と組み立ての両方で使う計算（市場の一覧、開閉時刻、予定、金利差） |
+| `src/base.css`、`live.css`、`style.css` | 共通、トップと個別ページ、日次ページの見た目 |
+| `scripts/update.mjs` | 公的機関の公表データを `data/` に取り込む。失敗した項目は保存済みの値を残し、画面に表示する |
+| `scripts/calendar.mjs` | 公式の日程を読み、`data/calendar.json` を作る（`update.mjs` から毎回実行） |
+| `scripts/build.mjs` | `dist/` に全ページ、サイトマップ、構造化データを組み立てる |
+| `ads.json` | 広告枠の設定。すべてOFF |
+| `site.json` | サイト名、公開してよい運営者名と問い合わせ先、確認用の値（どれも公開される値） |
+| `.github/workflows/site.yml` | 日本時間 0:43、9:53、17:17 ごろに取り込みから公開まで行う（混雑時は遅れる） |
+
+株価指数・為替・商品・暗号資産の値は TradingView 公式の埋め込みウィジェットが表示します。ウィジェットの値は読み取らず、保存もしません。
 
 ```
 npm ci --ignore-scripts
 npm run update
 npm test
 npm run build
+npm run serve      http://127.0.0.1:8790/ （このパソコンの中だけ）
 ```
 
-`npm run check` は、取得の失敗、古くなった値、経済指標の予定（`data/calendar.json`）の残り7日未満を知らせます。予定表は手作業で書き足します。
+組み立ての前に `PREVIEW=1` を付けると、アクセス計測を外し、未入力の項目を画面に出します。
+
+## 手作業で更新するもの
+
+`npm run check` が、取得の失敗、古くなった値、次の2つの期限を知らせます（自動処理の最後でも実行）。
+
+- `data/calendar-manual.json` … 米労働統計局、ISM、総務省、日銀短観の予定。残り14日未満で通知
+- `data/markets.json` … 6つの取引所の休場日と短縮取引。各取引所の公式の日程で確かめる。残り14日未満で通知
 
 ## データの出典
 
@@ -26,9 +43,11 @@ npm run build
 |---|---|
 | 為替・ドル指数（参考） | European Central Bank, euro foreign exchange reference rates。円換算とドル指数は当サイトの計算 |
 | 日本国債 | 財務省「国債金利情報」を加工して作成 |
-| 米国債 | U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates |
+| 米国債 | U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates / Bill Rates |
+| ドイツ国債10年 | Deutsche Bundesbank |
+| 英国債10年 | Bank of England |
 | 原油・天然ガス | U.S. Energy Information Administration |
-| 経済指標の予定 | 総務省統計局、BEA、BLS |
+| 経済指標の予定 | BEA、FRB、米国勢調査局、BLS、ISM、日本銀行、総務省統計局、内閣府、ECB、Bank of England |
 
 各機関が当サイトを推奨・承認するものではありません。
 
