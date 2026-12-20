@@ -57,9 +57,12 @@ function latest(){
 const head=path=>(site?'<link rel="canonical" href="'+site+path+'"><meta property="og:url" content="'+site+path+'">':'')+
  (config.googleVerification?'<meta name="google-site-verification" content="'+escape(config.googleVerification)+'">':'')+'<link rel="icon" href="favicon.svg" type="image/svg+xml">'+
  (site&&!path?'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:config.name,url:site,inLanguage:'ja'})+'</script>':'')
+// Cloudflare Web Analytics counts page views without cookies. The token is public: it only names the site being counted.
+if(config.cloudflareAnalytics&&!/^[0-9a-f]{32}$/.test(config.cloudflareAnalytics))throw Error('cloudflareAnalytics must be a 32-digit token')
+const beacon=site&&config.cloudflareAnalytics?"<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='"+JSON.stringify({token:config.cloudflareAnalytics})+"'></script>\n":''
 function page(file,path,extra=[]){
  let text=read('src/'+file)
- for(const [from,to] of [['<!--HEAD-->',head(path)],...extra,...Object.keys(files).filter(f=>text.includes('"'+f+'"')).map(f=>['"'+f+'"','"'+tag(f)+'"'])]){
+ for(const [from,to] of [['<!--HEAD-->',head(path)],['</body>',beacon+'</body>'],...extra,...Object.keys(files).filter(f=>text.includes('"'+f+'"')).map(f=>['"'+f+'"','"'+tag(f)+'"'])]){
   if(text.split(from).length!==2)throw Error(file+' changed: '+from)
   text=text.replace(from,()=>to)
  }
