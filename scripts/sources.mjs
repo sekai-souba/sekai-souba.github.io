@@ -1,4 +1,4 @@
-// The six official daily series on this site: where each comes from and how its file is read.
+// The official daily series on this site: where each comes from and how its file is read.
 // Every parser checks the file it gets and throws on anything unexpected, so a wrong file never replaces good data.
 import {numbers} from './xls.mjs'
 export const start='2016-12-01'
@@ -35,6 +35,31 @@ export function parseTreasury(xml){
  }
  return out
 }
+// The three-month bill rate in the same file. It is kept as its own series so that the saved curve keeps its shape.
+export function parseBill(xml){
+ safe(xml);check(xml.includes('</feed>'))
+ const out=[]
+ for(const [,body] of xml.matchAll(/<m:properties>([\s\S]*?)<\/m:properties>/g)){
+  const d=body.match(/<d:NEW_DATE[^>]*>([\d-]+)T/)?.[1],v=body.match(/<d:BC_3MONTH(?:\s[^>]*)?>([\d.-]+)</)?.[1]
+  check(d)
+  if(v)out.push([d,[Number(v)]])
+ }
+ return out
+}
+// Deutsche Bundesbank, yield on listed Federal securities with a residual maturity of ten years (term structure)
+export function parseBundesbank(csv){
+ check(csv.includes('BBSIS.D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A')&&csv.includes('10.0 years'),'another series')
+ return [...csv.matchAll(/^(\d{4}-\d\d-\d\d),(-?[\d.]*\d),/gm)].map(([,d,v])=>[d,[Number(v)]]) // a closed day has "." instead of a figure
+}
+// Bank of England database, IUDMNPY: ten-year nominal par yield
+export function parseBoE(csv){
+ const [title,...lines]=csv.trim().split(/\r?\n/),months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+ check(title==='DATE,IUDMNPY','another series')
+ return lines.map(l=>{
+  const m=l.match(/^(\d\d) ([A-Z][a-z]{2}) (\d{4}),(-?\d+(?:\.\d+)?)$/);check(m&&months.includes(m[2]))
+  return [m[3]+'-'+String(months.indexOf(m[2])+1).padStart(2,'0')+'-'+m[1],[Number(m[4])]]
+ })
+}
 // Ministry of Finance Japan, JGB interest rates
 export function parseJGB(csv){
  const lines=csv.trim().split(/\r?\n/).map(l=>l.split(',').map(s=>s.replace(/[\s"]/g,'').normalize('NFKC')))
@@ -68,8 +93,23 @@ export function parseEIA(raw,key){
   rows:list.map(([d,v])=>[new Date(Date.UTC(1899,11,30)+d*864e5).toISOString().slice(0,10),[v]])}
 }
 const ecb='https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist',mof='https://www.mof.go.jp/jgbs/reference/interest_rate/'
+const bundesbank='https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en&startPeriod='
+const boe=from=>'https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom='+from+'&Dateto=now&SeriesCodes=IUDMNPY&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N'
+const ago=(today,days)=>new Date(Date.parse(today)-days*864e5)
 const treasury=y=>'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value='+y
 const eia=(path,key)=>async()=>parseEIA(await get('https://www.eia.gov/dnav/'+path,{limit:4e6}),key)
+// The US Treasury keeps one file per year. In the first days of January the new file may not exist yet.
+const yearly=parse=>({
+ recent:async today=>{
+  const year=Number(today.slice(0,4)),early=today.slice(5)<='01-10',xml=await get(treasury(year),{encoding:'utf-8',missing:early}),rows=xml===null?[]:parse(xml)
+  return {rows:early?[...parse(await get(treasury(year-1),{encoding:'utf-8'})),...rows]:rows}
+ },
+ full:async today=>{
+  const rows=[]
+  for(let y=Number(start.slice(0,4));y<=Number(today.slice(0,4));y++){const xml=await get(treasury(y),{encoding:'utf-8',missing:today.startsWith(y+'-01')});if(xml)rows.push(...parse(xml))}
+  return {rows}
+ }
+})
 // recent() is the small file used every day; full() is the whole history, used when recent() does not reach the saved rows.
 // stale is how many days old the latest figure may be before the update job reports a problem.
 export const sources={
@@ -77,17 +117,10 @@ export const sources={
  jgb:{codes:terms,stale:12,min:-10,recent:async()=>({rows:parseJGB(await get(mof+'jgbcm.csv',{encoding:'shift_jis'}))}),
   // The history file ends with the previous month, so the current month is added to it.
   full:async()=>({rows:[...parseJGB(await get(mof+'data/jgbcm_all.csv',{encoding:'shift_jis'})),...parseJGB(await get(mof+'jgbcm.csv',{encoding:'shift_jis'}))]})},
- treasury:{codes:terms,stale:8,min:-10,
-  // One file per year. In the first days of January the new file may not exist yet.
-  recent:async today=>{
-   const year=Number(today.slice(0,4)),early=today.slice(5)<='01-10',xml=await get(treasury(year),{encoding:'utf-8',missing:early}),rows=xml===null?[]:parseTreasury(xml)
-   return {rows:early?[...parseTreasury(await get(treasury(year-1),{encoding:'utf-8'})),...rows]:rows}
-  },
-  full:async today=>{
-   const rows=[]
-   for(let y=Number(start.slice(0,4));y<=Number(today.slice(0,4));y++){const xml=await get(treasury(y),{encoding:'utf-8',missing:today.startsWith(y+'-01')});if(xml)rows.push(...parseTreasury(xml))}
-   return {rows}
-  }},
+ treasury:{codes:terms,stale:8,min:-10,...yearly(parseTreasury)},
+ bill:{codes:['3M'],stale:8,min:-10,...yearly(parseBill)},
+ de10:{codes:['10Y'],stale:8,min:-10,recent:async today=>({rows:parseBundesbank(await get(bundesbank+ago(today,90).toISOString().slice(0,10),{encoding:'utf-8'}))}),full:async()=>({rows:parseBundesbank(await get(bundesbank+start,{encoding:'utf-8'}))})},
+ gb10:{codes:['10Y'],stale:10,min:-10,recent:async today=>({rows:parseBoE(await get(boe(ago(today,90).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).replace('Sept','Sep').replaceAll(' ','/')),{encoding:'utf-8'}))}),full:async()=>({rows:parseBoE(await get(boe('01/Dec/2016'),{encoding:'utf-8'}))})},
  // The WTI spot price was below zero on 2020-04-20.
  wti:{codes:['wti'],stale:21,min:-100,recent:eia('pet/hist_xls/RWTCd.xls','RWTC')},
  brent:{codes:['brent'],stale:21,min:0,recent:eia('pet/hist_xls/RBRTEd.xls','RBRTE')},
