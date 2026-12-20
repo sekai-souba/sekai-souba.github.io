@@ -1,0 +1,32 @@
+{
+ "fx": {
+  "at": "2026-12-20T01:25:32.749Z",
+  "failed": false,
+  "released": null
+ },
+ "jgb": {
+  "at": "2026-12-20T01:25:32.872Z",
+  "failed": false,
+  "released": null
+ },
+ "treasury": {
+  "at": "2026-12-20T01:25:33.524Z",
+  "failed": false,
+  "released": null
+ },
+ "wti": {
+  "at": "2026-12-20T01:25:33.721Z",
+  "failed": false,
+  "released": "12/16/2026"
+ },
+ "brent": {
+  "at": "2026-12-20T01:25:34.127Z",
+  "failed": false,
+  "released": "12/16/2026"
+ },
+ "natgas": {
+  "at": "2026-12-20T01:25:34.220Z",
+  "failed": false,
+  "released": "12/16/2026"
+ }
+}
