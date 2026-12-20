@@ -16,6 +16,8 @@ nav a{white-space:nowrap}
 main{padding:0 18px 24px;max-width:1500px;margin:0 auto}
 /* A transparent frame turns white when its colour scheme differs from the page's. */
 .frame iframe{color-scheme:light}
+#live .heading{flex-wrap:wrap}#live .frame{height:460px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px}
+@media(max-width:760px){#live .frame{height:380px}}
 @media(max-width:760px){main{padding:0 10px 20px}}
 .latest .scroll{overflow-x:auto}.latest table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card);border:1px solid var(--line)}
 .latest th,.latest td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.latest th:first-child{text-align:left}.latest thead th{color:var(--muted);font-size:12px}.latest tbody td:nth-child(n+4){color:var(--muted)}
