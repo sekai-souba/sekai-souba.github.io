@@ -8,6 +8,7 @@
 - `src/daily.html` と `src/daily/` … 日次データのページ。
 - `scripts/update.mjs` … 公的機関の公表データを `data/` に取り込みます。取得に失敗した項目は保存済みの値を残し、画面にその旨を表示します。
 - `scripts/build.mjs` … `dist/` にサイトを組み立てます。
+- `site.json` … サイト名、Google Search Console の確認用の値、Cloudflare Web Analytics のトークン（どれも公開ページに載る値で、秘密ではありません）。
 - `.github/workflows/site.yml` … 日本時間 0:43、9:53、17:17 ごろに取り込みから公開まで行います（混雑時は遅れます）。
 
 ```
