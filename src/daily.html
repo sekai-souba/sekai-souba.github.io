@@ -6,18 +6,13 @@
 <title>国債利回り・為替・原油の日次チャートと経済指標の予定｜世界の相場</title>
 <meta name="description" content="為替、日米国債の利回りとイールドカーブ、原油・天然ガスの日次チャートと、経済指標の発表予定。公的機関の公表データから作成。">
 <!--HEAD-->
-<meta name="theme-color" content="#0a111c">
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
 </head>
 <body>
-<header>
-<a class="brand" href="./"><svg viewBox="0 0 36 30" width="34" aria-hidden="true"><path d="M3 25V14M12 25V6M21 25V12M30 25V2" stroke="currentColor" stroke-width="5"/></svg><span>世界の<em>相場</em></span></a>
-<nav aria-label="ページ"><a href="./">リアルタイム</a><a href="#bonds">国債利回り</a><a href="#calendar">経済指標</a><a href="#markets">日次チャート</a></nav>
-<time id="clock"></time>
-<button id="compact" aria-pressed="false">コンパクト</button><button id="full" aria-pressed="false">⛶ 全画面</button>
-</header>
-<div class="layout"><main id="list"><p id="wait">市場データを読み込んでいます…</p><noscript>JavaScript を有効にしてください。</noscript></main><main id="events" hidden></main></div>
+<!--TOP-->
+<div class="line dailybar"><nav aria-label="日次チャートの切り替え"><a href="#markets">一覧</a><a href="#bonds">国債利回り</a></nav><span><button id="compact" aria-pressed="false">コンパクト</button> <button id="full" aria-pressed="false">⛶ 全画面</button></span></div>
+<div class="layout"><main id="list"><p id="wait">市場データを読み込んでいます…</p><noscript>JavaScript を有効にしてください。</noscript></main></div>
 <main id="chart" hidden>
 <section id="screen">
 <a id="home" href="#markets">← 一覧に戻る</a>
@@ -31,5 +26,6 @@
 </section>
 <nav id="watch" aria-label="銘柄一覧"></nav>
 </main>
-<footer>世界の相場　｜　情報提供を目的としています。投資判断の前に公表元の最新情報をご確認ください。<br>TradingView Lightweight Charts™　Copyright © 2026 <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView, Inc.</a>（Apache License 2.0）を描画に使用。価格データは TradingView のものではありません。<br><a href="./#analytics">アクセス数の計測について</a></footer>
+<p class="library">TradingView Lightweight Charts™　Copyright © 2026 <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView, Inc.</a>（Apache License 2.0）を描画に使用。このページの価格データは TradingView のものではありません。</p>
+<!--BOTTOM-->
 </body></html>
