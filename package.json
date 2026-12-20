@@ -1,0 +1,16 @@
+{
+  "name": "sekai-souba",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.2" },
+  "scripts": {
+    "update": "node scripts/update.mjs",
+    "check": "node scripts/update.mjs --check",
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "lightweight-charts": "5.4.0"
+  }
+}
