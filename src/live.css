@@ -1,0 +1,22 @@
+
+/* Realtime board */
+.lead{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 6px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.top h1{margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 10px 6px;min-width:0}
+.card h3{margin:0 0 4px;font-size:14px;color:var(--white)}
+.frame{height:230px}.frame .tradingview-widget-container{height:100%;display:flex;flex-direction:column}
+.tradingview-widget-container__widget{flex:1;min-height:0}
+.tradingview-widget-copyright{font-size:11px;color:var(--muted);text-align:right;padding-top:3px}.tradingview-widget-copyright a{color:var(--muted)}
+.failed{font-size:12px;color:var(--muted)}
+.about{line-height:1.8;font-size:14px;max-width:860px}.about h2{font-size:17px;margin:22px 0 6px}.about p{margin:0 0 8px;color:var(--muted)}
+nav a{white-space:nowrap}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.frame{height:200px}.card{padding:8px 6px 4px}nav{gap:14px;overflow-x:auto}}
+main{padding:0 18px 24px;max-width:1500px;margin:0 auto}
+/* A transparent frame turns white when its colour scheme differs from the page's. */
+.frame iframe{color-scheme:light}
+@media(max-width:760px){main{padding:0 10px 20px}}
+.latest .scroll{overflow-x:auto}.latest table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card);border:1px solid var(--line)}
+.latest th,.latest td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.latest th:first-child{text-align:left}.latest thead th{color:var(--muted);font-size:12px}.latest tbody td:nth-child(n+4){color:var(--muted)}
+@media(max-width:760px){.latest th,.latest td{padding:8px}.latest th:last-child,.latest td:last-child{display:none}}
