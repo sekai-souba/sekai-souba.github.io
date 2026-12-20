@@ -4,6 +4,7 @@
 // A source that fails keeps its saved figures, and the page says so.
 import {readFileSync,writeFileSync,renameSync,existsSync} from 'node:fs'
 import {sources,start} from './sources.mjs'
+import {refresh,ending,holidays} from './calendar.mjs'
 const at=f=>new URL('../data/'+f,import.meta.url),read=f=>existsSync(at(f))?JSON.parse(readFileSync(at(f),'utf8')):null
 const save=(f,text)=>{writeFileSync(at(f+'.tmp'),text);renameSync(at(f+'.tmp'),at(f))}
 const check=(ok,why)=>{if(!ok)throw Error(why)}
@@ -51,12 +52,12 @@ if(import.meta.main&&process.argv.includes('--check')){
   if(status[k]?.failed)problems.push(k+': the last fetch failed')
   if(age(d)>sources[k].stale)problems.push(k+': latest figure is from '+d)
  }
- const end=read('calendar.json').events.at(-1)[0].slice(0,10)
- if(-age(end)<7)problems.push('calendar: data/calendar.json ends on '+end+', add the next releases')
+ problems.push(...ending(read('calendar.json'),today()),...holidays(read('markets.json').markets,today()))
  if(problems.length){console.error(problems.join('\n'));process.exit(1)}
  console.log('all sources current')
 }else if(import.meta.main){
  const status=read('status.json')??{}
  for(const k of keys)await one(k,sources[k],status,process.argv.includes('--full'))
  save('status.json',JSON.stringify(status,null,1)+'\n')
+ await refresh()
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {merge,tidy} from '../scripts/update.mjs'
 import {parseECB,parseJGB,parseTreasury,parseEIA,sources} from '../scripts/sources.mjs'
+import {releases} from '../src/lib/events.mjs'
 const one={codes:['x'],min:0}
 test('new rows are added to the saved rows',()=>assert.deepEqual(merge({'2026-12-01':[100],'2026-12-02':[101]},{'2026-12-02':[101],'2026-12-03':[102]}),{'2026-12-01':[100],'2026-12-02':[101],'2026-12-03':[102]}))
 test('a file that does not overlap, disagrees or is older is refused',()=>{
@@ -28,6 +29,7 @@ test('the saved data is complete and in date order',()=>{
   assert.deepEqual(codes,s.codes);assert.ok(days.length>2000)
   assert.deepEqual(Object.keys(tidy(Object.entries(rows),s)),days)
  }
- const {events,sources:from}=JSON.parse(readFileSync(new URL('../data/calendar.json',import.meta.url),'utf8'))
- assert.ok(events.every(([at,source,title],i)=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)&&from[source]&&title&&(!i||events[i-1][0]<=at)))
+ const {events,checked,failed}=JSON.parse(readFileSync(new URL('../data/calendar.json',import.meta.url),'utf8'))
+ assert.ok(events.length&&events.every(([at,key],i)=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)&&releases[key]&&(!i||events[i-1][0]<=at)))
+ assert.deepEqual(new Set(Object.keys(checked)),new Set(Object.values(releases).map(r=>r[3])));assert.ok(Array.isArray(failed))
 })

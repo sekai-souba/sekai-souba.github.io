@@ -1,32 +1,47 @@
 {
  "fx": {
-  "at": "2026-12-20T02:43:57.092Z",
+  "at": "2026-12-20T03:39:52.081Z",
   "failed": false,
   "released": null
  },
  "jgb": {
-  "at": "2026-12-20T02:43:57.681Z",
+  "at": "2026-12-20T03:39:52.201Z",
   "failed": false,
   "released": null
  },
  "treasury": {
-  "at": "2026-12-20T02:43:57.883Z",
+  "at": "2026-12-20T03:39:52.900Z",
   "failed": false,
   "released": null
  },
  "wti": {
-  "at": "2026-12-20T02:43:58.235Z",
+  "at": "2026-12-20T03:39:55.424Z",
   "failed": false,
   "released": "12/16/2026"
  },
  "brent": {
-  "at": "2026-12-20T02:43:58.527Z",
+  "at": "2026-12-20T03:39:55.773Z",
   "failed": false,
   "released": "12/16/2026"
  },
  "natgas": {
-  "at": "2026-12-20T02:43:58.726Z",
+  "at": "2026-12-20T03:39:56.019Z",
   "failed": false,
   "released": "12/16/2026"
+ },
+ "bill": {
+  "at": "2026-12-20T03:39:53.134Z",
+  "failed": false,
+  "released": null
+ },
+ "de10": {
+  "at": "2026-12-20T03:39:54.025Z",
+  "failed": false,
+  "released": null
+ },
+ "gb10": {
+  "at": "2026-12-20T03:39:55.074Z",
+  "failed": false,
+  "released": null
  }
 }

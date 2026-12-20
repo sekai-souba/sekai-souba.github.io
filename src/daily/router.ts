@@ -5,10 +5,12 @@ const $=(q:string)=>document.querySelector<HTMLElement>(q)!
 let seen='',place=0
 addEventListener('scroll',()=>{if(document.body.dataset.view==='list')place=scrollY},{passive:true})
 function route(){
- const key=location.hash.slice(1),view=ids.has(key)?'chart':key==='calendar'?'calendar':'list',kept=place
+ const key=location.hash.slice(1)
+ if(key==='calendar'){location.replace('/calendar/');return} // the address used before the calendar had its own page
+ const view=ids.has(key)?'chart':'list',kept=place
  document.body.dataset.view=view
  document.body.classList.toggle('terminal',view==='chart')
- $('#list').hidden=view!=='list';$('#events').hidden=view!=='calendar';$('#chart').hidden=view!=='chart'
+ $('#list').hidden=view!=='list';$('#chart').hidden=view!=='chart'
  if(view!=='chart')document.title=title
  const part=key==='bonds'||key==='sources'?document.getElementById(key):null
  // Back from a chart returns to the same place in the list.

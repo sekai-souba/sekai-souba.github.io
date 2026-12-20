@@ -1,0 +1,22 @@
+// Pieces used by several of the written pages.
+import {escape,signed,fix} from '../lib/card.mjs'
+import {find,ranges,kinds,delays} from '../lib/catalog.mjs'
+export const text=html=>'<section class="text">'+html+'</section>'
+const buttons=(attr,list)=>list.map(([v,n])=>'<button data-'+attr+'="'+v+'">'+escape(n)+'</button>').join('')
+// The large daily chart with a choice of markets, then small cards with the period buttons.
+export const bigchart=(ids,title)=>'<section><div class="heading"><h2>'+title+'</h2><div class="set" role="group" aria-label="大きく表示する項目">'+(ids.length>1?buttons('pick',ids.map(id=>[id,find(id).name])):'')+'</div></div><div class="frame big" id="bigchart" data-id="'+ids[0]+'"></div></section>'
+export const small=(kit,ids,title,note='')=>'<section><div class="heading"><h2>'+title+'</h2>'+(note?'<small>'+note+'</small>':'')+(ids.some(id=>find(id).symbol)?'<div class="set" role="group" aria-label="チャートの期間">'+buttons('range',ranges)+'</div>':'')+'</div><div class="grid">'+kit.cards(ids)+'</div></section>'
+export const compare=(a,b,title,note)=>'<section><div class="heading"><h2>'+title+'</h2><small>'+note+'</small></div><div class="frame big" data-compare="'+a+' '+b+'"></div></section>'
+// What each symbol on the page is: kind, delay and supplier.
+const supplier={OANDA:'OANDA',CAPITALCOM:'Capital.com',COINBASE:'Coinbase',INDEX:'TradingView（指数算出元の終値）',OSE:'大阪取引所',NASDAQ:'NASDAQ',AMEX:'NYSE Arca',XETR:'ドイツ取引所'}
+export const about=ids=>'<div class="scroll"><table><thead><tr><th>表示名</th><th>種類</th><th>更新</th><th>配信元</th></tr></thead><tbody>'+ids.map(find).map(i=>'<tr><th scope="row">'+escape(i.name)+'</th><td>'+kinds[i.kind][0]+'<br><small>'+kinds[i.kind][1]+'</small></td><td>'+delays[i.delay][0]+'<br><small>'+delays[i.delay][1]+'</small></td><td>'+(supplier[i.symbol?.split(':')[0]]??'公的機関')+'</td></tr>').join('')+'</tbody></table></div>'
+const months=[[1,'1か月'],[3,'3か月'],[6,'6か月'],[12,'1年'],[36,'3年'],[60,'5年'],[0,'10年']]
+export const chart=(id,title,{start=12,note='',src=false,read=true}={})=>'<section class="chartbox" data-chart="'+id+'" data-start="'+start+'"'+(src?' data-src="/rates.json"':'')+'><div class="heading"><h2>'+title+'</h2><div class="set" role="group" aria-label="期間">'+buttons('months',months)+'</div></div><p class="legend"></p><div class="plot"></div>'+(read?'<p class="read"></p>':'')+(note?'<p class="note">'+note+'</p>':'')+'</section>'
+export const curves=(country,src=false)=>'<section class="chartbox" data-chart="curve" data-country="'+country+'"'+(src?' data-src="/rates.json"':'')+'><div class="heading"><h2>イールドカーブの比較</h2><div class="set" role="group" aria-label="国">'+buttons('country',[['treasury','米国'],['jgb','日本']])+'</div></div><div class="bar"><div class="set" role="group" aria-label="比べる時点">'+buttons('when',[['now','最新'],['w1','1週間前'],['m1','1か月前'],['m3','3か月前'],['m6','半年前'],['y1','1年前']])+'</div><label>日付を選ぶ <input type="date"></label></div><div class="plot"></div><div class="scroll values"></div><p class="note">横軸は満期までの年数（等間隔ではありません）。休業日は、その前の公表日の値を表示します。</p></section>'
+const bp=(a,b)=>{const m=(b-a)*100;return '<td class="'+(Math.abs(m)<0.05?'flat':m>0?'up':'down')+'">'+signed(m,1)+' bp</td>'}
+// Latest figure and its change over one day, a week, a month and a year, as a plain table.
+export function changes(list){
+ const at=(p,days)=>{const day=new Date(Date.parse(p.at(-1)[0])-days*864e5).toISOString().slice(0,10);return p.filter(([d])=>d<=day).at(-1)[1]}
+ return '<div class="scroll"><table class="figures"><thead><tr><th>項目</th><th>最新</th><th>前回比</th><th>1週間</th><th>1か月</th><th>1年</th><th>基準日</th></tr></thead><tbody>'+list.map(([name,p])=>{const now=p.at(-1)[1];return '<tr><th scope="row">'+name+'</th><td>'+fix(now)+'%</td>'+bp(p.at(-2)[1],now)+bp(at(p,7),now)+bp(at(p,30),now)+bp(at(p,365),now)+'<td>'+p.at(-1)[0].replaceAll('-','/')+'</td></tr>'}).join('')+'</tbody></table></div>'
+}
+export const recent=(list,n=15)=>{const days=list[0][1].slice(-n).map(p=>p[0]).reverse(),maps=list.map(([,p])=>new Map(p));return '<details class="more"><summary>直近'+n+'日の数値</summary><div class="scroll"><table class="figures"><thead><tr><th>基準日</th>'+list.map(([name])=>'<th>'+name+'</th>').join('')+'</tr></thead><tbody>'+days.map(d=>'<tr><th scope="row">'+d.replaceAll('-','/')+'</th>'+maps.map(m=>'<td>'+(m.has(d)?fix(m.get(d)):'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>'}

@@ -30,8 +30,8 @@ full.onclick=async()=>{
 document.addEventListener('fullscreenchange',()=>{expanded=!!document.fullscreenElement;size()})
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement){expanded=false;size()}})
 function nav(){
- const view=document.body.dataset.view,here=view==='calendar'?'#calendar':view==='chart'?'':location.hash==='#bonds'?'#bonds':'#markets'
- document.querySelectorAll('header nav a').forEach(a=>{
+ const view=document.body.dataset.view,here=view==='chart'?'':location.hash==='#bonds'?'#bonds':'#markets'
+ document.querySelectorAll('.dailybar nav a').forEach(a=>{
   if(a.getAttribute('href')===here)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  })
@@ -116,6 +116,5 @@ function curve(){
  lines.map(({k,values})=>'<g class="'+k+'"><polyline points="'+values.map((v,i)=>x(i)+','+y(v)).join(' ')+'" stroke="currentColor" stroke-width="2.5" fill="none"/>'+values.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="currentColor"/><text x="'+x(i)+'" y="'+(y(v)-10)+'">'+v.toFixed(3)+'</text>').join('')+'</g>').join('')+'</svg>'
 }
 dashboard()
-schedule(main,false)
-schedule(document.querySelector<HTMLElement>('#events')!,true)
+schedule(main)
 if(location.hash==='#bonds')document.getElementById('bonds')?.scrollIntoView()

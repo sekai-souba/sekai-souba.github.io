@@ -5,8 +5,10 @@
   "engines": { "node": ">=24.2" },
   "scripts": {
     "update": "node scripts/update.mjs",
+    "calendar": "node scripts/calendar.mjs",
     "check": "node scripts/update.mjs --check",
     "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
     "test": "node --test"
   },
   "dependencies": {

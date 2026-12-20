@@ -1,40 +1,58 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-mode="standard">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>世界の相場｜為替・株価指数・金・原油のリアルタイムチャート</title>
-<meta name="description" content="ドル円などの為替、日経225・NYダウ・NASDAQ100などの株価指数CFD、金・原油、ビットコインのチャートを1ページで一覧できます。日米の国債利回りと経済指標の予定も掲載。無料・登録不要。">
-<meta property="og:type" content="website"><meta property="og:locale" content="ja_JP"><meta property="og:site_name" content="世界の相場">
-<meta property="og:title" content="世界の相場｜リアルタイムチャート一覧"><meta property="og:description" content="為替・株価指数CFD・商品・暗号資産のチャートを1ページで。">
+<title>世界の相場｜株価指数・為替・金・原油のリアルタイムチャート一覧</title>
+<meta name="description" content="日経平均やNYダウなど世界の株価指数、ドル円、金・原油、ビットコインのチャートを1画面で一覧。市場の開場状況、日米金利差、国債利回り、経済指標の予定も掲載。お気に入りの保存もできます。無料・登録不要。">
 <!--HEAD-->
-<meta name="theme-color" content="#0a111c">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="live.css">
-<script src="live.js" defer></script>
+<script>try{var s=JSON.parse(localStorage.getItem("souba")||"{}"),m=s.start&&s.start!=="last"?s.start:s.mode;if(/^(compact|list|favorites)$/.test(m)&&!location.hash)document.documentElement.dataset.mode=m}catch(e){}</script>
+<link rel="stylesheet" href="/live.css">
+<script src="/live.js" defer></script>
 </head>
-<body>
-<header>
-<a class="brand" href="./"><svg viewBox="0 0 36 30" width="34" aria-hidden="true"><path d="M3 25V14M12 25V6M21 25V12M30 25V2" stroke="currentColor" stroke-width="5"/></svg><span>世界の<em>相場</em></span></a>
-<nav aria-label="ページ"><a href="./" aria-current="page">リアルタイム</a><a href="daily.html#bonds">国債利回り</a><a href="daily.html#calendar">経済指標</a><a href="daily.html">日次チャート</a></nav>
-<time id="clock"></time>
-</header>
+<body class="home">
+<!--TOP-->
 <main>
-<div class="top"><h1>世界の相場　リアルタイムチャート</h1></div>
-<p class="lead">値とチャートは自動で更新されます。株価指数・原油などはCFD（差金決済取引）の価格で、取引所の指数や先物とは異なります。休場中は動きません。ビットコインとイーサリアムは土日も動きます。</p>
-<section id="live"><div class="heading"><h2>日足チャート</h2><div class="bar" role="group" aria-label="大きく表示する項目"></div></div><div class="frame"></div></section>
-<div class="top"><h2>チャート一覧</h2><div class="bar" role="group" aria-label="チャートの期間"><button data-range="1D">1日</button><button data-range="1M">1か月</button><button data-range="3M">3か月</button><button data-range="12M">1年</button></div></div>
-<div id="board"><noscript>チャートの表示には JavaScript が必要です。</noscript></div>
-<section id="quotes"><div class="heading"><h2>リアルタイム一覧</h2><small>指数はCFD価格・取引所の指数とは別</small></div><div class="frame"></div></section>
+<!--HOURS-->
+<div class="bar tools" id="tools">
+<div class="set" role="group" aria-label="表示モード"><button data-mode="standard">標準</button><button data-mode="compact">コンパクト</button><button data-mode="list">一覧</button><button data-mode="favorites">★ お気に入り</button><button id="full" aria-pressed="false">⛶ 全画面</button></div>
+<div class="set" role="group" aria-label="チャートの期間"><!--RANGES--></div>
+<button id="open">⚙ 銘柄・並び順・設定</button>
+<span class="note" id="hint" role="status"></span>
+<time class="clock" id="deskclock"></time>
+</div>
+<section id="desk" class="desk" hidden aria-label="選んだ市場"></section>
+<section id="sheet" hidden aria-label="選んだ市場の一覧表"><div class="frame"></div><div class="own"></div></section>
+<div id="standard">
+<section id="major" aria-labelledby="majorname"><div class="heading"><h1>世界の相場　リアルタイムチャート</h1><h2 id="majorname" class="unseen">主要な市場</h2><small>価格は自動で更新。名前に「CFD」とあるものは取引所の指数や先物とは別の値です</small></div>
+<div class="grid dense"><!--MAJOR--></div></section>
+<details id="live" open><summary><h2>日足の大きなチャート</h2></summary><div class="set" role="group" aria-label="大きく表示する項目"><!--FEATURED--></div><div class="frame"></div></details>
+<!--BOARD-->
+<!--CALENDAR-->
+<section id="quotes"><div class="heading"><h2>リアルタイム一覧表</h2><label>表示する市場 <select id="pickgroup"><option value="">主要な市場</option><!--GROUPS--></select></label></div><div class="frame"></div></section>
 <!--LATEST-->
-<section class="about">
+<!--MISSING-->
+<section class="text" id="about">
 <h2>このサイトについて</h2>
-<p>世界の相場は、為替、株価指数、金・原油、暗号資産の動きを1ページで見られる無料のサイトです。登録は要りません。日本と米国の国債利回り、イールドカーブ、経済指標の発表予定は、公的機関の公表データから作成し、1日3回、自動で更新しています。</p>
-<h2>データについて</h2>
-<p>リアルタイムのチャートは <a href="https://jp.tradingview.com/" target="_blank" rel="noopener">TradingView</a> の公式ウィジェットです。価格の配信元は OANDA、Capital.com、Coinbase で、配信の状況により遅れや停止があります。ウィジェットの表示時に、TradingView へ閲覧ページのURLやIPアドレスが送られます。</p>
-<p>国債利回りなどの出典は<a href="daily.html#sources">日次チャートのページ</a>に記載しています。情報提供を目的としたもので、投資の勧誘や助言ではありません。</p>
+<p>世界の相場は、株価指数、為替、金・原油、暗号資産の動きを1画面で見られる無料のサイトです。登録は要りません。表示する市場、並び順、列数、期間は「銘柄・並び順・設定」で変えられ、お使いのブラウザに保存されます。当サイトには送られません。</p>
+<h2 id="data">データについて</h2>
+<p>株価指数・為替・商品・暗号資産のチャートは <a href="https://jp.tradingview.com/" target="_blank" rel="noopener">TradingView</a> の公式ウィジェットです。価格の配信元は OANDA、Capital.com、Coinbase、各取引所などで、種類により遅れや停止があります。ウィジェットの表示時に、TradingView へ閲覧ページのURLやIPアドレスが送られます。</p>
+<p>国債利回りと金利差は公的機関の日次の公表値から当サイトが作成しています。出典と更新の時刻は<a href="/data-sources/">データ提供元一覧</a>と<a href="/update-frequency/">更新頻度一覧</a>にあります。情報提供を目的としたもので、投資の勧誘や助言ではありません。</p>
 <h2 id="analytics">アクセス数の計測</h2>
-<p>アクセス数の集計に <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener">Cloudflare Web Analytics</a> を使っています。ページを開くと、閲覧したページ、参照元のサイト、国、端末やブラウザの種類、表示にかかった時間などが Cloudflare に送られます。Cookie は使わず、個人を特定する目的では利用しません。</p>
+<p>アクセス数の集計に <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener">Cloudflare Web Analytics</a> を使っています。Cookie は使わず、個人を特定する目的では利用しません。送られる内容は<a href="/privacy/">プライバシーポリシー</a>に記載しています。</p>
 </section>
+</div>
 </main>
-<footer>世界の相場　｜　情報提供を目的としています。投資判断の前に公表元の最新情報をご確認ください。</footer>
+<!--BOTTOM-->
+<dialog id="zoom" aria-labelledby="zoomname"><div class="heading"><h2 id="zoomname"></h2><button data-close>✕ 閉じる</button></div><div class="frame"></div></dialog>
+<dialog id="settings" aria-labelledby="settingsname"><div class="heading"><h2 id="settingsname">銘柄・並び順・表示の設定</h2><button data-close>✕ 閉じる</button></div>
+<p class="note">変更はすぐに反映され、このブラウザだけに保存されます。</p>
+<div class="fields">
+<label>最初に開く表示<select id="s-start"><option value="last">前回の表示</option><option value="standard">標準</option><option value="compact">コンパクト</option><option value="list">一覧</option><option value="favorites">お気に入り</option></select></label>
+<label>列数<select id="s-cols"><option value="0">自動</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+<label>チャートの大きさ<select id="s-size"><option value="fit">画面に合わせる</option><option value="s">小</option><option value="m">中</option><option value="l">大</option></select></label>
+</div>
+<div class="set" role="group" aria-label="編集する一覧"><button data-edit="list">コンパクト・一覧の銘柄</button><button data-edit="fav">お気に入りの銘柄</button></div>
+<div class="edit"><div><h3>表示中 <small id="count"></small></h3><ol id="chosen"></ol><div class="set"><button id="reset">おすすめに戻す</button><button id="clear">すべて外す</button></div></div><div><h3>追加できる銘柄</h3><div id="others"></div></div></div>
+</dialog>
 </body></html>
