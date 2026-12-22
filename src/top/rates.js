@@ -3,7 +3,7 @@ import {createChart,LineSeries,HistogramSeries,LineStyle} from 'lightweight-char
 import {points,unpack,correlation,atOrBefore} from '../lib/rates.mjs'
 import {fix} from '../lib/card.mjs'
 import {addDays} from '../lib/hours.mjs'
-import {soon} from './widgets.js'
+import {soon} from './soon.js'
 const $=(q,from=document)=>from.querySelector(q),all=(q,from=document)=>[...from.querySelectorAll(q)]
 const ink=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef'],quiet='#9bacbf',slash=d=>d.replaceAll('-','/')
 const line=(id,name,i,options={})=>({id,name,color:ink[i],unit:'%',digits:2,...options})

@@ -59,5 +59,3 @@ export function embed(place,name,path,widget,options){
 }
 export const large=(place,item,options={})=>embed(place,item.name+'のチャート','symbols/'+item.symbol.replace(':','-'),'advanced-chart',
  {symbol:item.symbol,interval:'D',timezone:'Asia/Tokyo',theme:'dark',style:'1',backgroundColor:'#0c1622',gridColor:'#172536',allow_symbol_change:false,hide_side_toolbar:true,save_image:false,...options})
-// Run once when the element comes near the screen.
-export const soon=(place,run)=>new IntersectionObserver((list,o)=>{if(list.some(e=>e.isIntersecting)){o.disconnect();run()}},{rootMargin:'300px 0px'}).observe(place)
