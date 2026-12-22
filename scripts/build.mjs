@@ -6,7 +6,7 @@ import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {sources} from './sources.mjs'
-import {header,footer,ad,check} from './shell.mjs'
+import {header,footer,ad,check,embeds,publisher,separate} from './shell.mjs'
 import {groups,items,find,major,featured,ranges,missing} from '../src/lib/catalog.mjs'
 import {card,figure,escape,signed} from '../src/lib/card.mjs'
 import {points,origin,dollar} from '../src/lib/rates.mjs'
@@ -46,6 +46,7 @@ files['app.js']=await entry('src/daily/app.ts',{__QUOTES__:JSON.stringify(quotes
  __CALENDAR__:JSON.stringify(soon.slice(0,40).map(e=>({at:e.at,title:e.title,country:e.country,stamp:e.day.slice(5).replace('-','/')+' '+(e.about?'正午ごろ':e.time)})))})
 files['live.js']=await entry('src/top/main.js',{__MARKETS__:JSON.stringify(hours.markets)})
 files['page.js']=await entry('src/top/page.js')
+files['charts.js']=await entry('src/top/charts.js')
 files['rates.js']=await entry('src/top/rates.js')
 files['rates.json']=JSON.stringify({fx:pack(data.fx),jgb:pack(data.jgb),treasury:pack(data.treasury),bill:pack(data.bill),de10:pack(data.de10),gb10:pack(data.gb10)})
 files['live.css']=read('src/base.css')+read('src/live.css')
@@ -93,12 +94,15 @@ function head(path,title,description,extra=''){
  return '<meta name="theme-color" content="#0a111c"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'+
  '<meta property="og:type" content="website"><meta property="og:locale" content="ja_JP"><meta property="og:site_name" content="'+config.name+'"><meta property="og:title" content="'+escape(title)+'"><meta property="og:description" content="'+escape(description)+'">'+
  (site?'<link rel="canonical" href="'+site+path+'"><meta property="og:url" content="'+site+path+'"><meta property="og:image" content="'+site+image+'"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">':'')+
- (config.googleVerification?'<meta name="google-site-verification" content="'+escape(config.googleVerification)+'">':'')+extra
+ (config.googleVerification?'<meta name="google-site-verification" content="'+escape(config.googleVerification)+'">':'')+(ads.adsense?'<meta name="google-adsense-account" content="ca-'+publisher(ads)+'">':'')+extra
 }
 // Cloudflare Web Analytics counts page views without cookies. The token is public: it only names the site being counted.
 if(config.cloudflareAnalytics&&!/^[0-9a-f]{32}$/.test(config.cloudflareAnalytics))throw Error('cloudflareAnalytics must be a 32-digit token')
 const beacon=site&&!process.env.PREVIEW&&config.cloudflareAnalytics?"<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='"+JSON.stringify({token:config.cloudflareAnalytics})+"'></script>\n":''
-const top=here=>ad(ads,'top',today)+header(here)+ad(ads,'left',today),bottom=ad(ads,'bottom',today)+footer(links)
+// Only a page marked `ads:true` has places for advertisements, and such a page may not hold a TradingView chart.
+// The pages with those charts have places at the edges only, and only when `tradingview` in ads.json is true.
+const place=(on,...where)=>on?where.map(w=>ad(ads,w,today,!!process.env.PREVIEW)).join(''):''
+const top=(here,on)=>place(on,'top')+header(here)+place(on,'left'),bottom=on=>place(on,'bottom')+footer(links)
 function fill(text,parts,name){
  const assets=Object.keys(files).filter(f=>text.includes('"/'+f+'"')).map(f=>['"/'+f+'"','"'+tag(f)+'"'])
  for(const [from,to] of [...parts,['</body>',beacon+'</body>'],...assets]){
@@ -109,30 +113,37 @@ function fill(text,parts,name){
 }
 const meta=text=>[text.match(/<title>(.*?)<\/title>/)[1],text.match(/<meta name="description" content="(.*?)">/)[1]]
 const home=read('src/index.html'),[homeTitle,homeText]=meta(home)
-files['index.html']=fill(home,[['<!--HEAD-->',head('',homeTitle,homeText,site?ld({'@type':'WebSite',name:config.name,url:site,inLanguage:'ja'}):'')],['<!--TOP-->',top('/')],['<!--HOURS-->',strip],['<!--RANGES-->',buttons('range',ranges)],['<!--MAJOR-->',cards(major)],
+files['index.html']=fill(home,[['<!--HEAD-->',head('',homeTitle,homeText,site?ld({'@type':'WebSite',name:config.name,url:site,inLanguage:'ja'}):'')],['<!--TOP-->',top('/',ads.tradingview)],['<!--HOURS-->',strip],['<!--RANGES-->',buttons('range',ranges)],['<!--MAJOR-->',cards(major)],
  ['<!--FEATURED-->',buttons('pick',featured.map(id=>[id,find(id).name]))],['<!--GROUPS-->',groups.filter(g=>g.items[0].symbol).map(g=>'<option value="'+g.id+'">'+g.title+'</option>').join('')],
- ['<!--BOARD-->','<div id="board">'+['japan','us','europe','asia'].map(board).join('')+ad(ads,'middle',today)+board('fx')+board('commodities')+ad(ads,'commodities',today)+['crypto','bonds','gaps'].map(board).join('')+'</div>'],
- ['<!--CALENDAR-->',next],['<!--LATEST-->',latest()],['<!--MISSING-->',unsupported],['<!--BOTTOM-->',bottom]],'index.html')
+ ['<!--BOARD-->','<div id="board">'+['japan','us','europe','asia'].map(board).join('')+board('fx')+board('commodities')+['crypto','bonds','gaps'].map(board).join('')+'</div>'],
+ ['<!--CALENDAR-->',next],['<!--LATEST-->',latest()],['<!--MISSING-->',unsupported],['<!--BOTTOM-->',bottom(ads.tradingview)]],'index.html')
 const page=read('src/daily.html'),[dailyTitle,dailyText]=meta(page)
-files['daily.html']=fill(page,[['<!--HEAD-->',head('daily.html',dailyTitle,dailyText)],['<!--TOP-->',header('/daily.html')],['<!--BOTTOM-->',footer(links)]],'daily.html')
+files['daily.html']=fill(page,[['<!--HEAD-->',head('daily.html',dailyTitle,dailyText)],['<!--TOP-->',place(true,'top')+header('/daily.html')],['<!--BOTTOM-->',bottom(true)]],'daily.html')
 // The written pages: one folder each, so that the address ends with a slash.
 for(const p of shown){
- const path=p.path+'/',crumbs=[['/','ホーム'],['/'+path,p.name]]
+ const charts=embeds.test(p.html);if(p.ads&&charts)throw Error(p.path+': marked for advertisements but has a TradingView chart')
+ // The middle place comes after the charts, before the first explanation.
+ const middle=place(p.ads,'middle'),html=middle?p.html.replace('<section class="text">',s=>middle+s):p.html
+ if(middle&&html===p.html)throw Error(p.path+': no place for the middle advertisement')
+ const path=p.path+'/',places=p.ads||(charts&&ads.tradingview),crumbs=[['/','ホーム'],['/'+path,p.name]]
  const structured=site?ld({'@type':'BreadcrumbList',itemListElement:crumbs.map(([to,name],i)=>({'@type':'ListItem',position:i+1,name,item:site+to.slice(1)}))})+(p.faq?ld({'@type':'FAQPage',mainEntity:p.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}):''):''
  const related=(p.related??[]).map(id=>shown.find(x=>x.path===id)).filter(Boolean)
- files[path+'index.html']=fill('<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+escape(p.title)+'</title>\n<meta name="description" content="'+escape(p.description)+'">\n<!--HEAD-->\n<link rel="stylesheet" href="/live.css">\n'+(p.scripts??['page.js']).map(f=>'<script src="/'+f+'" defer></script>').join('')+'\n</head>\n<body class="page">\n<!--TOP-->\n<main>\n'+
-  '<nav class="crumbs" aria-label="パンくずリスト"><a href="/">ホーム</a> › <span aria-current="page">'+escape(p.name)+'</span></nav>\n<h1>'+escape(p.heading)+'</h1>\n'+p.html+
+ files[path+'index.html']=fill('<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+escape(p.title)+'</title>\n<meta name="description" content="'+escape(p.description)+'">\n<!--HEAD-->\n<link rel="stylesheet" href="/live.css">\n'+[...p.scripts??['page.js'],...charts?['charts.js']:[]].map(f=>'<script src="/'+f+'" defer></script>').join('')+'\n</head>\n<body class="page">\n<!--TOP-->\n<main>\n'+
+  '<nav class="crumbs" aria-label="パンくずリスト"><a href="/">ホーム</a> › <span aria-current="page">'+escape(p.name)+'</span></nav>\n<h1>'+escape(p.heading)+'</h1>\n'+html+
   (p.faq?'\n<section class="text"><h2>よくある質問</h2>'+p.faq.map(([q,a])=>'<h3>'+escape(q)+'</h3><p>'+escape(a)+'</p>').join('')+'</section>':'')+
   (related.length?'\n<nav class="related" aria-label="関連ページ"><h2>関連ページ</h2>'+related.map(r=>'<a href="/'+r.path+'/"><b>'+escape(r.name)+'</b><small>'+escape(r.hint)+'</small></a>').join('')+'</nav>':'')+
-  '\n</main>\n<!--BOTTOM-->\n</body></html>\n',[['<!--HEAD-->',head(path,p.title,p.description,structured)],['<!--TOP-->',top('/'+path)],['<!--BOTTOM-->',bottom]],p.path)
+  '\n</main>\n<!--BOTTOM-->\n</body></html>\n',[['<!--HEAD-->',head(path,p.title,p.description,structured)],['<!--TOP-->',top('/'+path,places)],['<!--BOTTOM-->',bottom(places)]],p.path)
 }
 files['404.html']=fill('<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ページが見つかりません｜世界の相場</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/live.css"></head><body class="page"><!--TOP--><main><h1>ページが見つかりません</h1><section class="text"><p>アドレスが変わったか、入力に誤りがあります。下のページからお探しください。</p><ul>'+
  [['/','世界の相場 トップページ'],...shown.filter(p=>p.guide).map(p=>['/'+p.path+'/',p.name])].map(([to,name])=>'<li><a href="'+to+'">'+escape(name)+'</a></li>').join('')+'</ul></section></main><!--BOTTOM--></body></html>\n',[['<!--TOP-->',header('')],['<!--BOTTOM-->',footer(links)]],'404.html')
+// The line with which AdSense confirms who may sell places on this site.
+if(ads.adsense)files['ads.txt']='google.com, '+publisher(ads)+', DIRECT, f08c47fec0942fa0\n'
 files['robots.txt']='User-agent: *\nAllow: /\n'+(site?'Sitemap: '+site+'sitemap.xml\n':'')
 const changed=Object.values(status).map(s=>s.at).sort().at(-1).slice(0,10)
 if(site)files['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+Object.keys(files).filter(f=>f.endsWith('.html')&&f!=='404.html').map(f=>f.replace(/index\.html$/,'')).map(p=>{const w=shown.find(x=>x.path+'/'===p);return '<url><loc>'+site+p+'</loc><lastmod>'+(w?.edited??changed)+'</lastmod></url>'}).join('')+'</urlset>\n'
 // Every link inside the site must lead to a page that exists.
 for(const [name,text] of Object.entries(files))if(name.endsWith('.html'))for(const [,to] of text.matchAll(/ href="(\/[^"?#]*)/g)){const f=to.slice(1)+(to.endsWith('/')?'index.html':'');if(!files[f]&&f!=='favicon.svg')throw Error(name+': no such page '+to)}
+separate(files,ads.tradingview)
 // Data whose owners do not allow republication, and anything from a private machine, must never reach the site.
 const banned=/nikkei-225|nasdaqcom|domainfork|historyofmarket|currency-api|stooq|J-?Quants|api_key|127\.0\.0\.1|localhost|[A-Z]:\\\\?Users|market ?scope/i
 for(const [name,text] of Object.entries(files)){const hit=text.match(banned);if(hit)throw Error('Not allowed in '+name+': '+text.slice(Math.max(0,hit.index-40),hit.index+60))}

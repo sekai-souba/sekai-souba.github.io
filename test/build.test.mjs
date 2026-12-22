@@ -6,7 +6,7 @@ import {mkdtempSync,readFileSync,readdirSync,existsSync,writeFileSync,rmSync} fr
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {check,ad} from '../scripts/shell.mjs'
+import {check,ad,embeds,publisher,widget,separate} from '../scripts/shell.mjs'
 const root=fileURLToPath(new URL('../',import.meta.url)),folder=mkdtempSync(join(tmpdir(),'souba-'))
 const make=(name,env={})=>{const out=join(folder,name),clean={...process.env};delete clean.PREVIEW;delete clean.SITE_URL;execFileSync(process.execPath,['scripts/build.mjs'],{cwd:root,env:{...clean,OUT:out,...env}});return out}
 const site=make('site',{SITE_URL:'https://example.github.io/'}),read=(f,from=site)=>readFileSync(join(from,f),'utf8'),config=JSON.parse(readFileSync(join(root,'site.json'),'utf8')),ads=JSON.parse(readFileSync(join(root,'ads.json'),'utf8'))
@@ -31,14 +31,71 @@ test('nothing is left to fill in on the published site',()=>{
  for(const p of pages)assert.ok(!/未入力|公開前に入力|undefined|NaN|\[object/.test(read(p)),p)
  assert.equal(existsSync(join(site,'operator','index.html')),!!config.operator);assert.equal(existsSync(join(site,'contact','index.html')),!!config.contact)
 })
-test('no advertisement, no place for one, while the switch is off',()=>{for(const p of pages)assert.ok(!/class="ad |data-ad=/.test(read(p)),p)})
+test('no advertisement, no place for one, while the switch is off',()=>{
+ // The switch is set here, so that the check still means something, and still passes, after it is turned on in ads.json.
+ const file=join(folder,'off.json');writeFileSync(file,JSON.stringify({...ads,enabled:false,slots:ads.slots.map(s=>({...s,enabled:true,code:'<b>sample</b>'}))}))
+ const off=make('off',{ADS:file});for(const p of [...pages,'404.html'])assert.ok(!/class="ad |data-ad=|adsbygoogle/.test(read(p,off)),p)
+})
 test('advertisement places appear only when switched on and within their dates',()=>{
- const slot=(id,o={})=>({...ads.slots.find(s=>s.id===id),enabled:true,code:'<b>sample</b>',...o}),on=slots=>({...ads,enabled:true,slots})
+ const slot=(id,o={})=>({...ads.slots.find(s=>s.id===id),enabled:true,from:null,to:null,unit:'',code:'<b>sample</b>',...o}),on=slots=>({...ads,enabled:true,slots})
  assert.match(ad(on([slot('AD01')]),'top','2027-01-01'),/data-ad="AD01".*--w:728px;--h:90px.*広告/)
  assert.equal(ad({...on([slot('AD01')]),enabled:false},'top','2027-01-01'),'');assert.equal(ad(on([slot('AD01',{enabled:false})]),'top','2027-01-01'),'')
  assert.equal(ad(on([slot('AD01',{from:'2027-02-01'})]),'top','2027-01-01'),'');assert.equal(ad(on([slot('AD01',{to:'2026-12-31'})]),'top','2027-01-01'),'')
  assert.throws(()=>check(on([slot('AD01',{code:' '})])));assert.throws(()=>check(on([slot('AD01',{position:'over the chart'})])));assert.throws(()=>check(on([slot('AD01'),slot('AD01')])))
- const file=join(folder,'ads.json');writeFileSync(file,JSON.stringify(on(ads.slots.map(s=>({...s,enabled:true,code:'<b>sample '+s.id+'</b>'})))))
- const html=read('index.html',make('ads',{ADS:file}));for(const s of ads.slots)assert.equal(html.split('data-ad="'+s.id+'"').length,2,s.id)
- assert.ok(html.indexOf('data-ad="AD03"')>html.indexOf('id="asia"')&&html.indexOf('data-ad="AD03"')<html.indexOf('id="fx"')&&html.indexOf('data-ad="AD07"')>html.indexOf('id="commodities"')&&html.indexOf('data-ad="AD07"')<html.indexOf('id="crypto"'))
+})
+const carriers=['daily.html','us-bonds/index.html','jp-bonds/index.html','interest-rate-gap/index.html','calendar/index.html']
+const scripts=(html,from)=>[...html.matchAll(/<script src="\/([^"?]+)/g)].map(m=>readFileSync(join(from,m[1]),'utf8'))
+test('with every place on, advertisements are on the five pages of official data and nowhere else',()=>{
+ const file=join(folder,'ads.json');writeFileSync(file,JSON.stringify({...ads,enabled:true,tradingview:false,slots:ads.slots.map(s=>({...s,enabled:true,from:null,to:null,code:'<b>sample '+s.id+'</b>'}))}))
+ const all=make('ads',{ADS:file}),ids=html=>[...html.matchAll(/data-ad="(AD\d\d)"/g)].map(m=>m[1]).sort()
+ for(const p of [...pages,'404.html'])if(!carriers.includes(p))assert.deepEqual(ids(read(p,all)),[],p)
+ for(const p of carriers){
+  const html=read(p,all);assert.deepEqual(ids(html),p==='daily.html'?['AD01','AD04','AD05','AD07']:ads.slots.map(s=>s.id).sort(),p)
+  assert.ok(!embeds.test(html)&&!widget.test(html),p);for(const code of scripts(html,all))assert.ok(!widget.test(code),p)
+ }
+ const html=read('us-bonds/index.html',all),middle=html.indexOf('data-ad="AD03"');assert.ok(middle>html.indexOf('data-chart="us-spread"')&&middle<html.indexOf('<section class="text">'))
+})
+test('pages with a TradingView chart still load the code that draws it',()=>{
+ for(const p of ['index.html','nikkei225/index.html','dow/index.html','sp500/index.html','nasdaq/index.html','vix/index.html','usdjpy/index.html','dxy/index.html','gold/index.html','oil/index.html']){const html=read(p);assert.ok(embeds.test(html),p);assert.ok(scripts(html,site).some(t=>widget.test(t)),p)}
+})
+test('an advertisement and a TradingView chart on one page stop the build',()=>{
+ const slot='<aside data-ad="AD01"></aside>',loads='<script src="/x.js?v=1" defer></script>'
+ assert.throws(()=>separate({'a.html':slot+'<div id="bigchart"></div>'}),/same page/)
+ assert.throws(()=>separate({'a.html':slot+'<article class="card" data-id="gold">'}),/same page/)
+ assert.throws(()=>separate({'a.html':slot+loads,'x.js':'import("https://widgets.tradingview-widget.com/w/ja/tv-mini-chart.js")'}),/same page/)
+ assert.throws(()=>separate({'a.html':slot+'<script src="https://s3.tradingview.com/tv.js"></script>'}),/same page/)
+ separate({'a.html':slot+loads,'x.js':'"https://www.tradingview.com/"','b.html':'<div id="bigchart"></div>'})
+})
+// ---- Google AdSense
+const id='0123456789012345',google=(name,o={},env={})=>{const file=join(folder,name+'.json');writeFileSync(file,JSON.stringify({...ads,enabled:true,adsense:'pub-'+id,tradingview:false,slots:ads.slots.map((s,i)=>({...s,enabled:true,from:null,to:null,unit:'100000000'+i,code:''})),...o}));return make(name,{ADS:file,...env})}
+const charted=['index.html','nikkei225/index.html','dow/index.html','sp500/index.html','nasdaq/index.html','vix/index.html','usdjpy/index.html','dxy/index.html','gold/index.html','oil/index.html']
+const mark='<meta name="google-adsense-account" content="ca-pub-'+id+'">'
+test('the AdSense number alone adds what the review needs, and no advertisement',()=>{
+ const from=google('review',{enabled:false})
+ assert.equal(read('ads.txt',from),'google.com, pub-'+id+', DIRECT, f08c47fec0942fa0\n')
+ for(const p of pages){const html=read(p,from);assert.ok(html.includes(mark),p);assert.ok(!/data-ad=|adsbygoogle/.test(html),p)}
+ const words=read('privacy/index.html',from);for(const w of ['Google AdSense','adssettings.google.com','aboutads.info','現在、広告は掲載していません'])assert.ok(words.includes(w),w)
+})
+test('each place carries the code of its own ad unit, in its own size',()=>{
+ const from=google('units'),html=read('us-bonds/index.html',from)
+ for(const [i,s] of ads.slots.entries())assert.ok(html.includes('style="display:inline-block;width:'+s.width+'px;height:'+s.height+'px" data-ad-client="ca-pub-'+id+'" data-ad-slot="100000000'+i+'"'),s.id)
+ for(const p of charted)assert.ok(!/data-ad=|adsbygoogle/.test(read(p,from)),p)
+ assert.ok(!read('privacy/index.html',from).includes('現在、広告は掲載していません'))
+})
+test('the switch for the pages with TradingView charts gives them places at the edges only',()=>{
+ const from=google('edges',{tradingview:true}),middle=ads.slots.filter(s=>s.position==='middle').map(s=>s.id),ids=html=>[...html.matchAll(/data-ad="(AD\d\d)"/g)].map(m=>m[1]).sort()
+ for(const p of charted){
+  const html=read(p,from);assert.deepEqual(ids(html),ads.slots.map(s=>s.id).filter(i=>!middle.includes(i)).sort(),p)
+  const inside=html.slice(html.indexOf('<main'),html.indexOf('</main>'));assert.ok(!inside.includes('data-ad='),p)
+ }
+ for(const p of [...pages,'404.html'])if(!charted.includes(p)&&!carriers.includes(p))assert.deepEqual(ids(read(p,from)),[],p)
+ assert.ok(!read('advertising/index.html',from).includes('チャートがあるページには、広告を掲載しません'))
+})
+test('a preview on this computer shows samples and never the real code',()=>{
+ const from=google('preview',{tradingview:true},{PREVIEW:'1'});for(const p of pages)assert.ok(!read(p,from).includes('adsbygoogle'),p);assert.match(read('us-bonds/index.html',from),/見本 AD01 728×90/)
+})
+test('wrong settings stop the build',()=>{
+ const base={...ads,enabled:true,adsense:'pub-'+id,tradingview:false},one=(o,all={})=>check({...base,...all,slots:[{...ads.slots[0],enabled:true,unit:'1234567890',code:'',...o}]})
+ one({});assert.equal(publisher({adsense:'ca-pub-'+id}),'pub-'+id);assert.equal(publisher({adsense:id}),'pub-'+id)
+ assert.throws(()=>one({unit:''}),/no ad unit number/);assert.throws(()=>one({unit:'12a'}),/digits only/);assert.throws(()=>one({},{adsense:''}),/no ad unit number/);assert.throws(()=>one({},{adsense:'pub-123'}),/16 digits/);assert.throws(()=>one({},{tradingview:'yes'}),/true or false/)
 })

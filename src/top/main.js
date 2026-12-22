@@ -1,6 +1,7 @@
 // The top page: display modes, full screen, favourites, order, opening hours and the next economic releases.
 import {groups,items,find,starter,featured,ranges} from '../lib/catalog.mjs'
-import {add,remove,setRange,tidy,embed,large,soon,el} from './widgets.js'
+import {add,remove,setRange,tidy,embed,large,el} from './widgets.js'
+import {soon} from './soon.js'
 import {strip} from './hours.js'
 import {countdowns} from './events.js'
 import {slots} from './ads.js'
@@ -72,7 +73,8 @@ function render(){
  }
  if(sheet.hidden&&shown)sheet.querySelector('.frame').replaceChildren()
  shown=sheet.hidden?'':key
- stars();layout();tidy()
+ // Places are hidden outside the standard view, so a visitor who starts elsewhere gets them on coming back.
+ stars();layout();tidy();slots()
 }
 function empty(v){
  const p=el('p','empty',v==='favorites'?'お気に入りはまだありません。チャートの右上の ☆ を押すと、ここに並びます。':'表示する銘柄がありません。'),b=el('button','','銘柄を選ぶ')
@@ -144,6 +146,6 @@ soon(live,start)
 const quotes=()=>{const g=groups.find(x=>x.id===$('#pickgroup').value);table($('#quotes .frame'),split(g?g.items:starter.map(find)))}
 soon($('#quotes'),()=>{quotes();$('#pickgroup').onchange=quotes})
 // ----
-period(state.range);render();route();strip();countdowns($('#calendar'));slots()
+period(state.range);render();route();strip();countdowns($('#calendar'))
 const time=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
 const tick=()=>{if(!document.hidden)for(const c of all('.clock'))c.textContent=time.format(Date.now())+' JST'};tick();setInterval(tick,1000)

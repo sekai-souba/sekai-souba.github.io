@@ -34,9 +34,14 @@ export const info=[
  '<h2>チャートの表示（TradingView）</h2><p>株価指数や為替などのチャートは、TradingView, Inc. の公式ウィジェットです。表示のとき、お使いの端末からTradingViewのサーバーへ直接つながり、IPアドレス、閲覧しているページのアドレス、ブラウザの種類などが送られます。取り扱いは'+out('https://jp.tradingview.com/privacy-policy/','TradingViewのプライバシーポリシー')+'をご覧ください。TradingViewの案内では、ウィジェットはCookieを使わないとされています（2026年12月20日確認）。</p>'+
  '<h2>アクセス数の計測（Cloudflare Web Analytics）</h2><p>閲覧されたページ、参照元のサイト、国、端末やブラウザの種類、表示にかかった時間などを、'+out('https://www.cloudflare.com/web-analytics/','Cloudflare Web Analytics')+'で集計しています。Cookieは使わず、個人を特定する目的では利用しません。結果は、サイトの改善のために運営者だけが見ます。</p>'+
  '<h2>サイトの配信（GitHub Pages）</h2><p>当サイトはGitHub Pagesから配信しています。GitHubは、安全のために閲覧者のIPアドレスを記録しています。詳しくは'+out('https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement','GitHubのプライバシーに関する声明')+'をご覧ください。</p>'+
- '<h2>広告</h2><p>'+(ads.enabled?'当サイトは広告を掲載しています。広告の配信会社が、Cookieなどを使うことがあります。':'現在、広告は掲載していません。掲載を始めるときは、配信会社、使われるCookie、止める方法を、先にこのページに記載します。')+'</p>'+
+ (ads.adsense?'<h2>広告（Google AdSense）</h2><p>'+(ads.enabled?'当サイトは、第三者配信の広告サービス「Google AdSense」を利用して広告を掲載しています。':'当サイトは、第三者配信の広告サービス「Google AdSense」の利用を準備しています。現在、広告は掲載していません。掲載を始めると、次のように情報が扱われます。')+'</p><ul>'+
+  '<li>Googleなどの第三者配信事業者が、Cookieを使って、当サイトや他のサイトへの過去のアクセス情報に基づく広告を表示します。</li>'+
+  '<li>Googleが広告用のCookieを使うことで、Googleとそのパートナーは、当サイトや他のサイトへのアクセス情報に基づく広告を表示できます。</li>'+
+  '<li>広告を表示するとき、お使いの端末からGoogleなどのサーバーへ直接つながり、IPアドレス、閲覧しているページのアドレス、ブラウザの種類、Cookieなどが送られます。</li></ul>'+
+  '<p>'+out('https://adssettings.google.com/','Googleの広告設定')+'で、パーソナライズ広告を無効にできます。Google以外の事業者のCookieは、'+out('https://www.aboutads.info/','www.aboutads.info')+'（英語）で無効にできるものがあります。Googleによる情報の扱いは、'+out('https://policies.google.com/technologies/partner-sites?hl=ja','Googleのサービスを使用するサイトやアプリから収集した情報のGoogleによる使用')+'をご覧ください。</p>':
+  '<h2>広告</h2><p>'+(ads.enabled?'当サイトは広告を掲載しています。広告の配信会社が、Cookieなどを使うことがあります。':'現在、広告は掲載していません。掲載を始めるときは、配信会社、使われるCookie、止める方法を、先にこのページに記載します。')+'</p>')+
  (config.contact?'<h2>お問い合わせ</h2><p>このページの内容については、<a href="/contact/">お問い合わせのページ</a>からご連絡ください。</p>':'')+
- '<h2>変更</h2><p>扱う情報が変わるときは、このページを書き換えます。最終更新：2026年12月20日</p>')},
+ '<h2>変更</h2><p>扱う情報が変わるときは、このページを書き換えます。最終更新：'+(ads.adsense?'2026年12月22日':'2026年12月20日')+'</p>')},
 {path:'disclaimer',hint:'価格の正確さ・投資判断',name:'免責事項',heading:'免責事項',title:'免責事項｜世界の相場',description:'世界の相場に掲載する価格・利回り・予定の正確さ、遅延、投資判断、外部サイトについての免責事項です。',related:['terms','data-sources','update-frequency'],
  body:()=>text('<h2>投資の判断について</h2><p>当サイトは情報の提供を目的としており、特定の金融商品の売買を勧めるものではありません。投資の最終的な判断は、ご自身で行ってください。</p>'+
  '<h2>価格と数値について</h2><ul><li>CFD、ETF、先物の価格は、取引所の指数そのものの値ではありません。</li><li>配信元の都合や通信の状況により、表示の遅れ、停止、誤りが起こることがあります。</li><li>国債利回りや参考レートは、公表後に訂正されることがあります。</li><li>当サイトが計算した値は参考です。取引や契約の基準には使わないでください。</li></ul>'+
@@ -62,7 +67,7 @@ export const info=[
  '<h2>公的機関のデータの取り込み状況</h2>'+table(['データ','最新の基準日','最後に取り込めた日時','状態'],[['jgb','日本国債'],['treasury','米国債'],['bill','米国債3か月'],['de10','ドイツ国債10年'],['gb10','英国債10年'],['fx','為替（ECB）'],['wti','WTI原油'],['brent','ブレント原油'],['natgas','天然ガス']].map(([k,n])=>[n,slash(Object.keys(data[k].rows).at(-1)),stamp(status[k]?.at),data[k].failed?'最新の取り込みに失敗・保存した値を表示':'正常']).concat([['経済指標の予定',slash(Object.values(calendar.checked).filter(Boolean).sort().at(-1)),'—',calendar.failed.length?calendar.failed.join('、')+'の読み取りに失敗・保存した日程を表示':'正常']]))},
 {path:'advertising',hint:'掲載状況と決まり',name:'広告掲載について',heading:'広告掲載について',title:'広告掲載について｜世界の相場',description:'世界の相場の広告の掲載状況と、掲載する場合の決まりです。',related:['privacy','about'],
  body:({ads,config})=>lead(ads.enabled?'当サイトは広告を掲載しています。':'現在、当サイトに広告は掲載していません。')+
- text('<h2>掲載する場合の決まり</h2><ul><li>広告には「'+ads.label+'」と表示し、記事やチャートと区別します。</li><li>チャートや操作ボタンに重ねる広告、ポップアップ、画面全体をおおう広告は使いません。</li><li>広告を自動で読み込み直しません。</li><li>全画面の表示中は、広告を出しません。</li><li>市場の表示や解説の内容は、広告主の都合で変えません。</li></ul>'+
+ text('<h2>掲載する場合の決まり</h2><ul><li>広告には「'+ads.label+'」と表示し、記事やチャートと区別します。</li>'+(ads.tradingview?'<li>TradingViewのチャートがあるページでは、広告をページの端だけに置き、チャートの間には入れません。</li>':'<li>TradingViewのチャートがあるページには、広告を掲載しません。</li>')+'<li>チャートや操作ボタンに重ねる広告、ポップアップ、画面全体をおおう広告は使いません。</li><li>広告を自動で読み込み直しません。</li><li>全画面の表示中は、広告を出しません。</li><li>市場の表示や解説の内容は、広告主の都合で変えません。</li></ul>'+
  (config.contact?'<p>掲載についてのご相談は、<a href="/contact/">お問い合わせのページ</a>からご連絡ください。</p>':'<p>広告の募集は行っていません。</p>'))},
 {path:'terms',hint:'引用・リンク・禁止すること',name:'利用規約',heading:'利用規約',title:'利用規約｜世界の相場',description:'世界の相場を利用するときの条件、引用とリンク、禁止すること、内容の変更についての決まりです。',related:['disclaimer','privacy','data-sources'],
  todo:'利用規約と免責事項：運営者本人が読んで、内容に同意できるか確かめる（法律の専門家の確認は受けていない）',

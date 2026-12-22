@@ -14,7 +14,8 @@
 | `scripts/update.mjs` | 公的機関の公表データを `data/` に取り込む。失敗した項目は保存済みの値を残し、画面に表示する |
 | `scripts/calendar.mjs` | 公式の日程を読み、`data/calendar.json` を作る（`update.mjs` から毎回実行） |
 | `scripts/build.mjs` | `dist/` に全ページ、サイトマップ、構造化データを組み立てる |
-| `ads.json` | 広告枠の設定。すべてOFF |
+| `ads.json` | 広告枠の設定。すべてOFF。AdSense の番号と広告ユニットの番号を入れて使う（手順は `docs/redesign_2026-12-20/広告の始め方.md`）。枠が出るのは `ads:true` のページ（日米金利差・米国債・日本国債・経済指標）と日次チャートだけ。TradingView のチャートがあるページは `tradingview` を true にしたときだけ、端に出る |
+| `src/top/charts.js`、`widgets.js` | TradingView の埋め込みチャート。これを使うページには広告を置かない。同じページに載ると、許可のスイッチが false の間は `scripts/build.mjs` が組み立てを止める |
 | `site.json` | サイト名、公開してよい運営者名と問い合わせ先、確認用の値（どれも公開される値） |
 | `.github/workflows/site.yml` | 日本時間 0:43、9:53、17:17 ごろに取り込みから公開まで行う（混雑時は遅れる） |
 

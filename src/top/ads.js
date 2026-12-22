@@ -5,6 +5,10 @@ export function slots(now=Date.now()){
  for(const slot of document.querySelectorAll('.ad')){
   const {device,from,to}=slot.dataset,code=slot.querySelector('template')
   if((from&&day<from)||(to&&day>to))slot.remove()
-  else if((device==='pc')===wide&&getComputedStyle(slot).display!=='none'&&code)code.replaceWith(document.importNode(code.content,true))
+  else if((device==='pc')===wide&&getComputedStyle(slot).display!=='none'&&code){
+   // An advertisement may not be cut off, so a place wider than the window is taken away.
+   if(slot.offsetWidth<parseFloat(slot.style.getPropertyValue('--w')))slot.remove()
+   else code.replaceWith(document.importNode(code.content,true))
+  }
  }
 }
