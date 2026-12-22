@@ -3,4 +3,8 @@
 import './router.ts'
 import './site.ts'
 import './terminal.ts'
+import {slots} from '../top/ads.js'
 document.querySelector('#wait')?.remove()
+// Places are hidden in the chart view, so a visitor who starts there gets them on returning to the list.
+slots()
+addEventListener('hashchange',()=>slots())
