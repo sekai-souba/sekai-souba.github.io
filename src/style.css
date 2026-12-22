@@ -97,6 +97,7 @@ nav#watch{display:block;margin:0;max-height:calc(100vh - 85px);overflow:auto;ali
 .layout{display:block}
 #home{align-self:flex-start;font-size:13px;padding:8px 0}
 .terminal #compact,.terminal #full{display:none}
+body.terminal>.ad,body.compact>.ad{display:none}
 section .links{gap:8px}.links a{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:10px 14px;font-size:13px;color:var(--white)}.links a:hover{background:#162a3b;text-decoration:none}.links small{display:block}
 html{scroll-padding-top:10px}
 @media(max-width:620px){.tile small,.tile .meta small,.tile .range small{font-size:11px}.links a{flex:1 1 40%}header button,.bar button,.bar select{min-height:36px}}
