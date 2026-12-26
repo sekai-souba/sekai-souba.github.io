@@ -1,46 +1,46 @@
 {
  "fx": {
-  "at": "2026-12-25T16:18:21.121Z",
+  "at": "2026-12-26T01:44:37.362Z",
   "failed": false,
   "released": null
  },
  "jgb": {
-  "at": "2026-12-25T16:18:21.676Z",
+  "at": "2026-12-26T01:44:38.424Z",
   "failed": false,
   "released": null
  },
  "treasury": {
-  "at": "2026-12-25T16:18:21.840Z",
+  "at": "2026-12-26T01:44:38.718Z",
   "failed": false,
   "released": null
  },
  "wti": {
-  "at": "2026-12-25T16:18:23.670Z",
+  "at": "2026-12-26T01:44:40.511Z",
   "failed": false,
   "released": "12/23/2026"
  },
  "brent": {
-  "at": "2026-12-25T16:18:23.806Z",
+  "at": "2026-12-26T01:44:40.678Z",
   "failed": false,
   "released": "12/23/2026"
  },
  "natgas": {
-  "at": "2026-12-25T16:18:23.889Z",
+  "at": "2026-12-26T01:44:40.734Z",
   "failed": false,
   "released": "12/23/2026"
  },
  "bill": {
-  "at": "2026-12-25T16:18:21.966Z",
+  "at": "2026-12-26T01:44:38.812Z",
   "failed": false,
   "released": null
  },
  "de10": {
-  "at": "2026-12-25T16:18:22.681Z",
+  "at": "2026-12-26T01:44:39.487Z",
   "failed": false,
   "released": null
  },
  "gb10": {
-  "at": "2026-12-25T16:18:23.566Z",
+  "at": "2026-12-26T01:44:40.361Z",
   "failed": false,
   "released": null
  }
