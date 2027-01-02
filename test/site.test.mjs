@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {merge,tidy} from '../scripts/update.mjs'
+import {merge,tidy,overdue} from '../scripts/update.mjs'
 import {parseECB,parseJGB,parseTreasury,parseEIA,sources} from '../scripts/sources.mjs'
 import {releases} from '../src/lib/events.mjs'
 const one={codes:['x'],min:0}
@@ -32,4 +32,18 @@ test('the saved data is complete and in date order',()=>{
  const {events,checked,failed}=JSON.parse(readFileSync(new URL('../data/calendar.json',import.meta.url),'utf8'))
  assert.ok(events.length&&events.every(([at,key],i)=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)&&releases[key]&&(!i||events[i-1][0]<=at)))
  assert.deepEqual(new Set(Object.keys(checked)),new Set(Object.values(releases).map(r=>r[3])));assert.ok(Array.isArray(failed))
+})
+test('the UK yield may rest over the yearly pause of the Bank of England, and only then',()=>{
+ const late=(latest,day)=>overdue(sources.gb10,latest,day)
+ // 2026: last figure 17 December, published again from 4 January
+ for(const day of ['2026-12-27','2026-12-28','2026-12-31','2027-01-02','2027-01-06'])assert.equal(late('2026-12-17',day),false,day)
+ for(const day of ['2027-01-07','2027-01-20','2027-06-01'])assert.equal(late('2026-12-17',day),true,day)
+ // a series that had already stopped before the pause is still reported
+ assert.equal(late('2026-12-15','2026-12-28'),true);assert.equal(late('2025-12-17','2027-01-02'),true)
+ // the next winter, and the ordinary limit of 10 days for the rest of the year
+ assert.equal(late('2027-12-16','2028-01-06'),false);assert.equal(late('2027-12-16','2028-01-07'),true)
+ assert.equal(late('2026-07-01','2026-07-11'),false);assert.equal(late('2026-07-01','2026-07-12'),true)
+ // no other source has a pause
+ assert.deepEqual(Object.keys(sources).filter(k=>sources[k].pause),['gb10'])
+ assert.equal(overdue(sources.de10,'2026-12-17','2027-01-02'),true)
 })

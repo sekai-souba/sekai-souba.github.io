@@ -112,6 +112,7 @@ const yearly=parse=>({
 })
 // recent() is the small file used every day; full() is the whole history, used when recent() does not reach the saved rows.
 // stale is how many days old the latest figure may be before the update job reports a problem.
+// pause is a yearly break of the publisher over the New Year: a figure from its first day or later is enough until its last day.
 export const sources={
  fx:{codes:money,stale:8,min:0,recent:async()=>({rows:parseECB(await get(ecb+'-90d.xml',{encoding:'utf-8'}))}),full:async()=>({rows:parseECB(await get(ecb+'.xml',{encoding:'utf-8'}))})},
  jgb:{codes:terms,stale:12,min:-10,recent:async()=>({rows:parseJGB(await get(mof+'jgbcm.csv',{encoding:'shift_jis'}))}),
@@ -120,7 +121,9 @@ export const sources={
  treasury:{codes:terms,stale:8,min:-10,...yearly(parseTreasury)},
  bill:{codes:['3M'],stale:8,min:-10,...yearly(parseBill)},
  de10:{codes:['10Y'],stale:8,min:-10,recent:async today=>({rows:parseBundesbank(await get(bundesbank+ago(today,90).toISOString().slice(0,10),{encoding:'utf-8'}))}),full:async()=>({rows:parseBundesbank(await get(bundesbank+start,{encoding:'utf-8'}))})},
- gb10:{codes:['10Y'],stale:10,min:-10,recent:async today=>({rows:parseBoE(await get(boe(ago(today,90).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).replace('Sept','Sep').replaceAll(' ','/')),{encoding:'utf-8'}))}),full:async()=>({rows:parseBoE(await get(boe('01/Dec/2016'),{encoding:'utf-8'}))})},
+ // The Bank of England stops its yield curves from about 18 December to 4 January and means to do so every year.
+ // The database followed the website by up to two days, hence 6 January. https://www.bankofengland.co.uk/statistics/yield-curves
+ gb10:{codes:['10Y'],stale:10,pause:['12-16','01-06'],min:-10,recent:async today=>({rows:parseBoE(await get(boe(ago(today,90).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).replace('Sept','Sep').replaceAll(' ','/')),{encoding:'utf-8'}))}),full:async()=>({rows:parseBoE(await get(boe('01/Dec/2016'),{encoding:'utf-8'}))})},
  // The WTI spot price was below zero on 2020-04-20.
  wti:{codes:['wti'],stale:21,min:-100,recent:eia('pet/hist_xls/RWTCd.xls','RWTC')},
  brent:{codes:['brent'],stale:21,min:0,recent:eia('pet/hist_xls/RBRTEd.xls','RBRTE')},
