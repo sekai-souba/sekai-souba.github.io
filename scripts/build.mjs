@@ -59,7 +59,7 @@ const own=id=>{const list=points(data,id);return figure(list,origin(id))}
 const cards=ids=>ids.map(id=>{const item=find(id);return card(item,item.symbol?'':own(id))}).join('')
 const heading=(title,note='')=>'<div class="heading"><h2>'+title+'</h2>'+(note?'<small>'+note+'</small>':'')+'</div>'
 const notes={japan:'現物指数は1日1回の終値、先物は遅延表示、CFDは取引所の指数とは別の値',us:'ダウ・S&amp;P500・NASDAQの現物指数は埋め込めないため、CFDとETFで代用',europe:'「終値」の指数は1日1回だけ更新',asia:'韓国とインドNIFTYは、指数ではなくETFの価格',fx:'FX会社・情報提供元の気配値',commodities:'金・銀などは店頭価格、原油・銅・穀物はCFD。先物とは別の値',crypto:'Coinbase・米ドル建て。土日も動きます',bonds:'公的機関の日次の公表値。前回公表値との差は1 bp＝0.01ポイント',gaps:'日米両方の値がそろう日だけで計算'}
-const board=id=>{const g=groups.find(x=>x.id===id);return '<section id="'+id+'">'+heading(g.title,notes[id]+(id==='japan'?'　<a href="/stock-charts/">日本株の日足一覧 →</a>':'')+(id==='gaps'?'　<a href="/interest-rate-gap/">詳しいグラフ →</a>':''))+'<div class="grid'+(id==='bonds'||id==='gaps'?' dense':'')+'">'+cards(g.items.map(i=>i.id))+'</div></section>'}
+const board=id=>{const g=groups.find(x=>x.id===id);return '<section id="'+id+'">'+heading(g.title,notes[id]+(id==='japan'?'　<a href="/stock-charts/">日本株のチャート一覧 →</a>':'')+(id==='gaps'?'　<a href="/interest-rate-gap/">詳しいグラフ →</a>':''))+'<div class="grid'+(id==='bonds'||id==='gaps'?' dense':'')+'">'+cards(g.items.map(i=>i.id))+'</div></section>'}
 const strip='<ul id="hours" aria-label="証券取引所の開場状況">'+hours.markets.map(m=>'<li data-market="'+m.id+'"><b>'+m.name+'</b><span class="state"></span><span class="here">'+m.sessions.map(s=>s.join('–')).join('、')+'</span><span class="left"></span></li>').join('')+'</ul>'
 // Opening hours as a table, in local time and in Japan time of the next business day. Daylight saving time is included.
 function timetable(){
