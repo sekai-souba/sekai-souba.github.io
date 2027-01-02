@@ -50,7 +50,8 @@ test('only the verified chart page loads the specific jsDelivr widget dependenci
  const allowed=directive=>policy.split(';').map(x=>x.trim()).find(x=>x.startsWith(directive+' ')).split(' ').filter(x=>x.includes('jsdelivr'))
  assert.deepEqual(allowed('script-src'),[cdn+'fcsapi-chart.js',cdn+'chunks/'])
  assert.deepEqual(allowed('style-src'),[cdn+'fcsapi-chart.css'])
- assert.deepEqual(allowed('connect-src'),[])
+ // The widget fetches this file for its shadow DOM instead of linking it.
+ assert.deepEqual(allowed('connect-src'),[cdn+'fcsapi-chart.css'])
  assert.doesNotMatch(policy,/unsafe-eval/)
  assert.deepEqual(pages.filter(p=>read(p).includes('name="vunelix-verify"')),['stock-charts/index.html'])
  assert.match(read('privacy/index.html'),/jsDelivr/)
