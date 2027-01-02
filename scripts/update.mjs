@@ -28,6 +28,13 @@ export function merge(saved,fresh){
  check(last(fresh)>=last(saved),'older than the saved rows')
  return Object.fromEntries(Object.entries({...saved,...fresh}).sort(([a],[b])=>a<b?-1:1))
 }
+// Is the latest figure older than the source allows on this day?
+export function overdue({stale,pause},latest,day){
+ if((Date.parse(day)-Date.parse(latest))/864e5<=stale)return false
+ if(!pause)return true
+ const [first,end]=pause,year=Number(day.slice(0,4)),winter=day.slice(5)<=end?year-1:year
+ return !(latest>=winter+'-'+first&&day<=(winter+1)+'-'+end)
+}
 async function one(k,s,status,whole){
  const saved=read(k+'.json')?.rows??null
  try{
@@ -46,11 +53,11 @@ async function one(k,s,status,whole){
 }
 const keys=Object.keys(sources)
 if(import.meta.main&&process.argv.includes('--check')){
- const status=read('status.json')??{},age=d=>(Date.parse(today())-Date.parse(d))/864e5,problems=[]
+ const status=read('status.json')??{},problems=[]
  for(const k of keys){
   const d=last(read(k+'.json').rows)
   if(status[k]?.failed)problems.push(k+': the last fetch failed')
-  if(age(d)>sources[k].stale)problems.push(k+': latest figure is from '+d)
+  if(overdue(sources[k],d,today()))problems.push(k+': latest figure is from '+d)
  }
  problems.push(...ending(read('calendar.json'),today()),...holidays(read('markets.json').markets,today()))
  if(problems.length){console.error(problems.join('\n'));process.exit(1)}
