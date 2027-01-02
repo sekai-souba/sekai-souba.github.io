@@ -28,12 +28,19 @@ test('each page has its own title, description, address and one main heading, an
  assert.match(read('404.html'),/noindex/);assert.ok(!map.includes('404'));assert.match(read('robots.txt'),/Sitemap: https:\/\/example\.github\.io\/sitemap\.xml/)
 })
 test('the explanations can be read without JavaScript',()=>{for(const p of ['nikkei225','interest-rate-gap','calendar']){const words=read(p+'/index.html').replace(/<script[\s\S]*?<\/script>/g,'').replace(/<[^>]+>/g,'');assert.ok(words.length>1500,p+' '+words.length)}})
-test('stock charts are linked from Japan and handle files without third-party scripts',()=>{
+test('stock charts load the official daily widgets without file prompts or quote extraction',()=>{
  const page=read('stock-charts/index.html')
  assert.ok(read('index.html').split('href="/stock-charts/"').length>=3)
- assert.match(page,/connect-src 'none'/)
+ assert.match(page,/connect-src https:\/\/vunelix\.com/)
+ assert.doesNotMatch(page,/stock-life|type="file"|\.csv|日足ファイル|CSV/i)
+ const codes=[...page.matchAll(/<article data-code="([0-9A-Z]{4})">/g)].map(m=>m[1])
+ assert.equal(codes.length,225)
+ assert.equal(new Set(codes).size,225)
+ for(const code of ['7203','285A','9983'])assert.ok(codes.includes(code))
+ assert.match(page,/CC BY-SA 4.0/)
+ assert.ok(read('stock-charts.js').includes('https://vunelix.com/assets/bundles/js/widgets/charts/vunelix-advanced-chart.js'))
+ assert.doesNotMatch(read('stock-charts.js'),/WebSocket|shadowRoot|FileReader|\.arrayBuffer\(/)
  assert.deepEqual([...page.matchAll(/<script [^>]*src="([^"?]+)/g)].map(m=>m[1]),['/stock-charts.js'])
- for(const s of ['mini6','4m4col'])assert.ok(page.includes('https://www.stock-life.net/theme/related/a101-nikkei225.html?size='+s+'"'))
  assert.doesNotMatch(read('stock-charts.js'),/fetch\(|XMLHttpRequest|sendBeacon|localStorage|innerHTML|DOMParser|indexedDB/)
 })
 test('nothing is left to fill in on the published site',()=>{
