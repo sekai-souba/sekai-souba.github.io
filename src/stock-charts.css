@@ -6,6 +6,7 @@ h1,h2{margin:0}
 h1{font-size:clamp(18px,1.6vw,24px);letter-spacing:.03em}
 .intro span,h2 b,a,output{color:var(--a)}
 .intro small,aside,p{font-size:12px;color:var(--muted)}
+.intro small b{color:var(--white)}
 .intro small,output{margin-left:auto}
 .tools{position:sticky;top:46px;z-index:3;background:var(--bg);padding:10px 0}
 button,input{cursor:pointer;font:inherit;color:inherit}
@@ -16,30 +17,40 @@ button,#filter{padding:6px 12px;border:1px solid #385268;background:var(--card);
 button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:#09222b}
 label{cursor:pointer;gap:6px;min-height:32px}
 #filter{cursor:text;min-width:0;width:235px}
-#warning,#nostudy{color:var(--yellow)}
+#warning,#refused,#nostudy{color:var(--yellow)}
 #studies{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:0;padding:0;border:0;min-width:0;font-size:13px}
 #names{margin:0 0 8px}#names span{margin-right:16px}
+#frames{display:flex;align-items:center;gap:0 12px;margin:0;padding:0 12px;border:0;border-inline:1px solid var(--line);min-width:0}#frames legend{float:left;padding:0;color:var(--muted);font-size:12px}
 #studies legend{float:left;padding:0;color:var(--muted);font-size:12px}
 #studies label[class]:after{content:"";width:15px;height:3px;background:var(--key)}
 .ma5{--key:#ffc65c}.ma25{--key:#77afff}.ma75{--key:#d995fa}.bb{--key:#9db2c4}.rsi{--key:#6fd3ff}.bias{--key:#ff9f5a}
 .volume{--key:linear-gradient(90deg,#26a69a 50%,#ef5350 50%)}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
 #wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;--zoom:.55;--height:clamp(195px,15vw,265px)}
-#wall[data-columns="6"]{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;--zoom:.43;--height:clamp(161px,12vw,219px)}
+#wall[data-columns="6"]{--cols:6;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;--zoom:.43;--height:clamp(161px,12vw,219px)}
 article{background:var(--card);border-radius:6px;min-width:0;border:1px solid var(--line)}
 article:hover{border-color:var(--a)}
 h2{gap:9px;font-size:14px;padding:6px 9px}
 h2 span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h2 b{font:bold 14px Consolas,monospace}
-.chart{height:calc(var(--height) + var(--panels,0)*150px*var(--zoom));position:relative;isolation:isolate}
-.chart:empty:after{content:'日足を読み込み中…';position:absolute;inset:0;display:grid;place-content:center;color:var(--muted);font-size:12px}
-vunelix-advanced-chart{width:calc(100% / var(--zoom));height:calc(100% / var(--zoom));display:block;position:absolute;top:0;left:0;transform-origin:top left;transform:scale(var(--zoom))}
+#wall{--strip:0px}#wall[data-multi=true]{--strip:20px}
+.pane,.chart:empty{height:calc(var(--strip) + var(--height) + var(--panels,0)*150px*var(--zoom));position:relative}
+.chart:empty{height:calc(var(--frames,1)*(var(--strip) + var(--height) + var(--panels,0)*150px*var(--zoom)))}
+.chart{position:relative;isolation:isolate}
+[data-multi=true] .pane:before{content:attr(data-label);display:block;height:20px;line-height:20px;padding:0 9px;font-size:12px;color:var(--a);background:#0c1724}
+/* A sector is as wide as its stocks, so that small ones share a row. */
+#wall{--cols:4;grid-auto-flow:dense}
+.sector{grid-column:span min(var(--n),var(--cols));display:grid;grid-template-columns:subgrid;align-content:start;gap:inherit;min-width:0}
+.sector[hidden]{display:none}
+.sector>h2{grid-column:1/-1;padding:12px 2px 4px;font-size:16px;border-bottom:1px solid var(--line);white-space:nowrap}
+.chart:empty:after{content:'チャートを読み込み中…';position:absolute;inset:0;display:grid;place-content:center;color:var(--muted);font-size:12px}
+vunelix-advanced-chart{width:calc(100% / var(--zoom));height:calc((100% - var(--strip)) / var(--zoom));display:block;position:absolute;top:var(--strip);left:0;transform-origin:top left;transform:scale(var(--zoom))}
 .chart{overflow:clip}
 article:focus-within{z-index:2}
 aside{margin-top:16px;line-height:1.8}
-@media(max-width:1100px){.group{display:none}#wall,#wall[data-columns="6"]{grid-template-columns:repeat(3,minmax(0,1fr));--zoom:.52;--height:200px}}
-@media(max-width:800px){#wall,#wall[data-columns="6"]{grid-template-columns:repeat(2,minmax(0,1fr))}.intro small{flex:1 0 100%}.tools{position:static}}
-@media(max-width:525px){#wall,#wall[data-columns="6"]{grid-template-columns:minmax(0,1fr);--zoom:.6;--height:245px}#filter{flex:1 0 100%;font-size:16px}h1{font-size:19px}.intro small{font-size:11px}}
+@media(max-width:1100px){.group{display:none}#wall,#wall[data-columns="6"]{--cols:3;grid-template-columns:repeat(3,minmax(0,1fr));--zoom:.52;--height:200px}}
+@media(max-width:800px){#wall,#wall[data-columns="6"]{--cols:2;grid-template-columns:repeat(2,minmax(0,1fr))}.intro small{flex:1 0 100%}.tools{position:static}}
+@media(max-width:525px){#wall,#wall[data-columns="6"]{--cols:1;grid-template-columns:minmax(0,1fr);--zoom:.6;--height:245px}#filter{flex:1 0 100%;font-size:16px}h1{font-size:19px}.intro small{font-size:11px}}
 /* The provider injects its full stylesheet into the document. Keep the page's own look around the charts. */
 html body{background:var(--bg);color:var(--white);font:14px/1.5 Arial,"Yu Gothic UI",Meiryo,sans-serif}
 body :where(:not(vunelix-advanced-chart,vunelix-advanced-chart *)){font-family:inherit;font-variant-numeric:normal;line-height:inherit}
@@ -47,3 +58,4 @@ html body aside a,html body footer a{text-decoration:underline}
 html body aside a{color:var(--a)}
 .tools input[type=checkbox]{appearance:auto;display:inline-block;flex:none;width:16px;height:16px;margin:0;border:0;accent-color:var(--a)}
 .tools #filter{background:var(--card);border:1px solid #385268;width:235px}
+.tools select{appearance:auto;display:inline-block;width:auto;max-width:100%;padding:6px 8px;border:1px solid #385268;border-radius:5px;background:var(--card);color:var(--white)!important;font:inherit;cursor:pointer}

@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://vunelix.com https://*.vunelix.com https://cdn.jsdelivr.net/gh/fcsapi/chart-js@latest/src/fcsapi-chart.js https://cdn.jsdelivr.net/gh/fcsapi/chart-js@latest/src/chunks/; style-src 'self' 'unsafe-inline' https://vunelix.com https://*.vunelix.com https://fonts.googleapis.com https://cdn.jsdelivr.net/gh/fcsapi/chart-js@latest/src/fcsapi-chart.css; font-src https://vunelix.com https://*.vunelix.com https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src https://vunelix.com https://*.vunelix.com wss://vunelix.com wss://*.vunelix.com https://cdn.jsdelivr.net/gh/fcsapi/chart-js@latest/src/fcsapi-chart.css; worker-src blob: https://vunelix.com; base-uri 'none'; form-action 'none'">
-<title>日本株チャート一覧｜225銘柄の日足を4列・6列で比較｜世界の相場</title>
-<meta name="description" content="日本株225銘柄の日足を一覧で比較できます。4列と6列の切り替えや、証券コード・銘柄名での絞り込みに対応しています。">
+<title>日本株チャート一覧｜225銘柄の日足・週足・月足を業種別に比較｜世界の相場</title>
+<meta name="description" content="日本株225銘柄の日足・週足・月足を一覧で比較できます。業種別の分類、移動平均やRSIなどの一括表示、証券コード・銘柄名での絞り込みに対応しています。">
 <!--HEAD-->
 <link rel="stylesheet" href="/stock-charts.css">
 <script src="/stock-charts.js" defer></script>
@@ -15,258 +15,266 @@
 <body>
 <!--TOP-->
 <main>
- <div class="intro"><h1>日本株チャート一覧</h1><span>東証　日足・円</span><small>チャート提供　Vunelix　｜　遅延・当日足の確定時刻は未確認</small></div>
+ <div class="intro"><h1>日本株チャート一覧</h1><span>東証　<b id="span">日足</b>・円</span><small>チャート提供　Vunelix　｜　<b>1日1回更新（平日17:00）</b>　｜　開いたときはその時点のデータ　｜　遅延・当日足の確定時刻は未確認</small></div>
  <div class="tools">
   <div class="group" role="group" aria-label="列数"><button data-cols="4" aria-pressed="true">4列</button><button data-cols="6" aria-pressed="false">6列</button></div>
   <input id="filter" type="search" placeholder="コード・銘柄名で検索" aria-label="コード・銘柄名で絞り込み" autocomplete="off" maxlength="60">
+  <select id="sector" aria-label="業種で絞り込み"><option value="">すべての業種</option><option value="水産">水産（1）</option><option value="鉱業">鉱業（1）</option><option value="建設">建設（9）</option><option value="食品">食品（10）</option><option value="繊維">繊維（2）</option><option value="パルプ・紙">パルプ・紙（1）</option><option value="化学">化学（16）</option><option value="医薬品">医薬品（9）</option><option value="石油">石油（2）</option><option value="ゴム">ゴム（2）</option><option value="窯業">窯業（6）</option><option value="鉄鋼">鉄鋼（3）</option><option value="非鉄金属製品">非鉄金属製品（9）</option><option value="機械">機械（15）</option><option value="電気機器">電気機器（33）</option><option value="造船">造船（1）</option><option value="自動車">自動車（9）</option><option value="精密機器">精密機器（5）</option><option value="その他製造">その他製造（4）</option><option value="商社">商社（7）</option><option value="小売業">小売業（11）</option><option value="銀行">銀行（10）</option><option value="証券">証券（2）</option><option value="保険">保険（5）</option><option value="その他金融">その他金融（3）</option><option value="不動産">不動産（5）</option><option value="鉄道・バス">鉄道・バス（8）</option><option value="陸運">陸運（2）</option><option value="海運">海運（3）</option><option value="空運">空運（2）</option><option value="情報・通信">情報・通信（15）</option><option value="電力">電力（3）</option><option value="ガス">ガス（2）</option><option value="サービス">サービス（9）</option></select>
+  <label><input type="checkbox" id="grouped">業種別に並べる</label>
+  <fieldset id="frames"><legend>足</legend>
+   <label><input type="checkbox" name="frame" value="1D" checked>日足</label>
+   <label><input type="checkbox" name="frame" value="1W">週足</label>
+   <label><input type="checkbox" name="frame" value="1M">月足</label>
+  </fieldset>
   <label><input type="checkbox" id="toolbar">個別ツール</label>
   <output>225 / 225 銘柄</output>
   <fieldset id="studies"><legend>指標（全銘柄）</legend>
    <label><input type="checkbox" id="all">すべて</label>
    <label><input type="checkbox" id="ma" checked>移動平均</label>
-   <label class="sub ma5"><input type="checkbox" name="study" value="ma5" checked>5日</label>
-   <label class="sub ma25"><input type="checkbox" name="study" value="ma25" checked>25日</label>
-   <label class="sub ma75"><input type="checkbox" name="study" value="ma75" checked>75日</label>
-   <label class="bb"><input type="checkbox" name="study" value="bb">BB 20日 ±2σ</label>
+   <label class="sub ma5"><input type="checkbox" name="study" value="ma5" checked><span>5日</span></label>
+   <label class="sub ma25"><input type="checkbox" name="study" value="ma25" checked><span>25日</span></label>
+   <label class="sub ma75"><input type="checkbox" name="study" value="ma75" checked><span>75日</span></label>
+   <label class="bb"><input type="checkbox" name="study" value="bb">BB 20本 ±2σ</label>
    <label class="volume"><input type="checkbox" name="study" value="volume" checked>出来高</label>
-   <label class="rsi"><input type="checkbox" name="study" value="rsi">RSI 14日</label>
-   <label class="bias"><input type="checkbox" name="study" value="bias">乖離率 25日EMA</label>
+   <label class="rsi"><input type="checkbox" name="study" value="rsi">RSI 14本</label>
+   <label class="bias"><input type="checkbox" name="study" value="bias"><span>乖離率 25日EMA</span></label>
   </fieldset>
  </div>
  <p id="help" hidden>チャート上部のメニューから、銘柄ごとに別の指標を足せます。上の一括指標や列数を切り替えると、個別の設定がリセットされることがあります。</p>
- <p id="names" hidden>チャート内の名称　<span data-for="volume">SIMPLE VOLUME INDICATOR＝出来高（株）</span><span data-for="rsi">RSI＝14日（％）</span><span data-for="bias">PPO (1, 25, 1)＝終値と25日EMAの乖離率（％）</span></p>
- <p id="nostudy" hidden role="status">一部のチャートで指標を表示できませんでした。日足はそのままご覧いただけます。</p>
+ <p id="names" hidden>チャート内の名称　<span data-for="volume">SIMPLE VOLUME INDICATOR＝出来高（株）</span><span data-for="rsi">RSI＝14本（％）</span><span data-for="bias">PPO＝終値とEMAの乖離率（％）</span></p>
+ <p id="refused" hidden role="status">チャート提供元からデータを受け取れませんでした。アクセスが集中している可能性があります。時間をおいて再読み込みしてください。</p>
+ <p id="nostudy" hidden role="status">一部のチャートで指標を表示できませんでした。ローソク足はそのままご覧いただけます。</p>
  <p id="warning" hidden role="alert">チャートを読み込めませんでした。通信環境やブラウザの設定を確認してください。<button id="retry">再読み込み</button></p>
- <noscript>日足の表示にはJavaScriptが必要です。</noscript>
+ <noscript>チャートの表示にはJavaScriptが必要です。</noscript>
  <p id="empty" hidden>該当する銘柄がありません。</p>
- <section id="wall" data-columns="4" aria-label="225銘柄の日足">
-  <article data-code="1332"><h2><b>1332</b><span>ニッスイ</span></h2><div class="chart"></div></article>
-  <article data-code="1605"><h2><b>1605</b><span>INPEX</span></h2><div class="chart"></div></article>
-  <article data-code="1721"><h2><b>1721</b><span>コムシスHD</span></h2><div class="chart"></div></article>
-  <article data-code="1801"><h2><b>1801</b><span>大成建設</span></h2><div class="chart"></div></article>
-  <article data-code="1802"><h2><b>1802</b><span>大林組</span></h2><div class="chart"></div></article>
-  <article data-code="1803"><h2><b>1803</b><span>清水建設</span></h2><div class="chart"></div></article>
-  <article data-code="1808"><h2><b>1808</b><span>長谷工コーポレーション</span></h2><div class="chart"></div></article>
-  <article data-code="1812"><h2><b>1812</b><span>鹿島建設</span></h2><div class="chart"></div></article>
-  <article data-code="1925"><h2><b>1925</b><span>大和ハウス工業</span></h2><div class="chart"></div></article>
-  <article data-code="1928"><h2><b>1928</b><span>積水ハウス</span></h2><div class="chart"></div></article>
-  <article data-code="1963"><h2><b>1963</b><span>日揮HD</span></h2><div class="chart"></div></article>
-  <article data-code="2002"><h2><b>2002</b><span>日清製粉グループ本社</span></h2><div class="chart"></div></article>
-  <article data-code="2269"><h2><b>2269</b><span>明治HD</span></h2><div class="chart"></div></article>
-  <article data-code="2282"><h2><b>2282</b><span>日本ハム</span></h2><div class="chart"></div></article>
-  <article data-code="2413"><h2><b>2413</b><span>エムスリー</span></h2><div class="chart"></div></article>
-  <article data-code="2432"><h2><b>2432</b><span>ディー・エヌ・エー</span></h2><div class="chart"></div></article>
-  <article data-code="2501"><h2><b>2501</b><span>サッポロHD</span></h2><div class="chart"></div></article>
-  <article data-code="2502"><h2><b>2502</b><span>アサヒグループHD</span></h2><div class="chart"></div></article>
-  <article data-code="2503"><h2><b>2503</b><span>キリンHD</span></h2><div class="chart"></div></article>
-  <article data-code="2768"><h2><b>2768</b><span>双日</span></h2><div class="chart"></div></article>
-  <article data-code="2801"><h2><b>2801</b><span>キッコーマン</span></h2><div class="chart"></div></article>
-  <article data-code="2802"><h2><b>2802</b><span>味の素</span></h2><div class="chart"></div></article>
-  <article data-code="285A"><h2><b>285A</b><span>キオクシアHD</span></h2><div class="chart"></div></article>
-  <article data-code="2871"><h2><b>2871</b><span>ニチレイ</span></h2><div class="chart"></div></article>
-  <article data-code="2914"><h2><b>2914</b><span>日本たばこ産業</span></h2><div class="chart"></div></article>
-  <article data-code="3086"><h2><b>3086</b><span>J.フロント リテイリング</span></h2><div class="chart"></div></article>
-  <article data-code="3092"><h2><b>3092</b><span>ZOZO</span></h2><div class="chart"></div></article>
-  <article data-code="3099"><h2><b>3099</b><span>三越伊勢丹HD</span></h2><div class="chart"></div></article>
-  <article data-code="3289"><h2><b>3289</b><span>東急不動産HD</span></h2><div class="chart"></div></article>
-  <article data-code="3382"><h2><b>3382</b><span>セブン&amp;アイ・HD</span></h2><div class="chart"></div></article>
-  <article data-code="3401"><h2><b>3401</b><span>帝人</span></h2><div class="chart"></div></article>
-  <article data-code="3402"><h2><b>3402</b><span>東レ</span></h2><div class="chart"></div></article>
-  <article data-code="3405"><h2><b>3405</b><span>クラレ</span></h2><div class="chart"></div></article>
-  <article data-code="3407"><h2><b>3407</b><span>旭化成</span></h2><div class="chart"></div></article>
-  <article data-code="3436"><h2><b>3436</b><span>SUMCO</span></h2><div class="chart"></div></article>
-  <article data-code="3659"><h2><b>3659</b><span>ネクソン</span></h2><div class="chart"></div></article>
-  <article data-code="3697"><h2><b>3697</b><span>SHIFT</span></h2><div class="chart"></div></article>
-  <article data-code="3861"><h2><b>3861</b><span>王子HD</span></h2><div class="chart"></div></article>
-  <article data-code="4004"><h2><b>4004</b><span>レゾナック・HD</span></h2><div class="chart"></div></article>
-  <article data-code="4005"><h2><b>4005</b><span>住友化学</span></h2><div class="chart"></div></article>
-  <article data-code="4021"><h2><b>4021</b><span>日産化学</span></h2><div class="chart"></div></article>
-  <article data-code="4042"><h2><b>4042</b><span>東ソー</span></h2><div class="chart"></div></article>
-  <article data-code="4043"><h2><b>4043</b><span>トクヤマ</span></h2><div class="chart"></div></article>
-  <article data-code="4061"><h2><b>4061</b><span>デンカ</span></h2><div class="chart"></div></article>
-  <article data-code="4062"><h2><b>4062</b><span>イビデン</span></h2><div class="chart"></div></article>
-  <article data-code="4063"><h2><b>4063</b><span>信越化学工業</span></h2><div class="chart"></div></article>
-  <article data-code="4151"><h2><b>4151</b><span>協和キリン</span></h2><div class="chart"></div></article>
-  <article data-code="4183"><h2><b>4183</b><span>三井化学</span></h2><div class="chart"></div></article>
-  <article data-code="4188"><h2><b>4188</b><span>三菱ケミカルグループ</span></h2><div class="chart"></div></article>
-  <article data-code="4208"><h2><b>4208</b><span>UBE</span></h2><div class="chart"></div></article>
-  <article data-code="4307"><h2><b>4307</b><span>野村総研</span></h2><div class="chart"></div></article>
-  <article data-code="4324"><h2><b>4324</b><span>電通グループ</span></h2><div class="chart"></div></article>
-  <article data-code="4385"><h2><b>4385</b><span>メルカリ</span></h2><div class="chart"></div></article>
-  <article data-code="4452"><h2><b>4452</b><span>花王</span></h2><div class="chart"></div></article>
-  <article data-code="4502"><h2><b>4502</b><span>武田薬品工業</span></h2><div class="chart"></div></article>
-  <article data-code="4503"><h2><b>4503</b><span>アステラス製薬</span></h2><div class="chart"></div></article>
-  <article data-code="4506"><h2><b>4506</b><span>住友ファーマ</span></h2><div class="chart"></div></article>
-  <article data-code="4507"><h2><b>4507</b><span>塩野義製薬</span></h2><div class="chart"></div></article>
-  <article data-code="4519"><h2><b>4519</b><span>中外製薬</span></h2><div class="chart"></div></article>
-  <article data-code="4523"><h2><b>4523</b><span>エーザイ</span></h2><div class="chart"></div></article>
-  <article data-code="4543"><h2><b>4543</b><span>テルモ</span></h2><div class="chart"></div></article>
-  <article data-code="4568"><h2><b>4568</b><span>第一三共</span></h2><div class="chart"></div></article>
-  <article data-code="4578"><h2><b>4578</b><span>大塚HD</span></h2><div class="chart"></div></article>
-  <article data-code="4661"><h2><b>4661</b><span>オリエンタルランド</span></h2><div class="chart"></div></article>
-  <article data-code="4689"><h2><b>4689</b><span>ラインヤフー</span></h2><div class="chart"></div></article>
-  <article data-code="4704"><h2><b>4704</b><span>トレンド</span></h2><div class="chart"></div></article>
-  <article data-code="4751"><h2><b>4751</b><span>サイバーエージェント</span></h2><div class="chart"></div></article>
-  <article data-code="4755"><h2><b>4755</b><span>楽天</span></h2><div class="chart"></div></article>
-  <article data-code="4901"><h2><b>4901</b><span>富士フイルムHD</span></h2><div class="chart"></div></article>
-  <article data-code="4911"><h2><b>4911</b><span>資生堂</span></h2><div class="chart"></div></article>
-  <article data-code="5016"><h2><b>5016</b><span>JX金属</span></h2><div class="chart"></div></article>
-  <article data-code="5019"><h2><b>5019</b><span>出光興産</span></h2><div class="chart"></div></article>
-  <article data-code="5020"><h2><b>5020</b><span>ENEOSHD</span></h2><div class="chart"></div></article>
-  <article data-code="5101"><h2><b>5101</b><span>横浜ゴム</span></h2><div class="chart"></div></article>
-  <article data-code="5108"><h2><b>5108</b><span>ブリヂストン</span></h2><div class="chart"></div></article>
-  <article data-code="5201"><h2><b>5201</b><span>AGC</span></h2><div class="chart"></div></article>
-  <article data-code="5214"><h2><b>5214</b><span>日本電気硝子</span></h2><div class="chart"></div></article>
-  <article data-code="5233"><h2><b>5233</b><span>太平洋セメント</span></h2><div class="chart"></div></article>
-  <article data-code="5301"><h2><b>5301</b><span>東海カーボン</span></h2><div class="chart"></div></article>
-  <article data-code="5332"><h2><b>5332</b><span>TOTO</span></h2><div class="chart"></div></article>
-  <article data-code="5333"><h2><b>5333</b><span>NGK</span></h2><div class="chart"></div></article>
-  <article data-code="5401"><h2><b>5401</b><span>日本製鉄</span></h2><div class="chart"></div></article>
-  <article data-code="5406"><h2><b>5406</b><span>神戸製鋼所</span></h2><div class="chart"></div></article>
-  <article data-code="5411"><h2><b>5411</b><span>JFEHD</span></h2><div class="chart"></div></article>
-  <article data-code="5631"><h2><b>5631</b><span>日本製鋼所</span></h2><div class="chart"></div></article>
-  <article data-code="5706"><h2><b>5706</b><span>三井金属鉱業</span></h2><div class="chart"></div></article>
-  <article data-code="5711"><h2><b>5711</b><span>三菱マテリアル</span></h2><div class="chart"></div></article>
-  <article data-code="5713"><h2><b>5713</b><span>住友金属鉱山</span></h2><div class="chart"></div></article>
-  <article data-code="5714"><h2><b>5714</b><span>DOWAHD</span></h2><div class="chart"></div></article>
-  <article data-code="5801"><h2><b>5801</b><span>古河電気工業</span></h2><div class="chart"></div></article>
-  <article data-code="5802"><h2><b>5802</b><span>住友電気工業</span></h2><div class="chart"></div></article>
-  <article data-code="5803"><h2><b>5803</b><span>フジクラ</span></h2><div class="chart"></div></article>
-  <article data-code="5831"><h2><b>5831</b><span>しずおかFG</span></h2><div class="chart"></div></article>
-  <article data-code="6098"><h2><b>6098</b><span>リクルートHD</span></h2><div class="chart"></div></article>
-  <article data-code="6103"><h2><b>6103</b><span>オークマ</span></h2><div class="chart"></div></article>
-  <article data-code="6113"><h2><b>6113</b><span>アマダ</span></h2><div class="chart"></div></article>
-  <article data-code="6146"><h2><b>6146</b><span>ディスコ</span></h2><div class="chart"></div></article>
-  <article data-code="6178"><h2><b>6178</b><span>日本郵政</span></h2><div class="chart"></div></article>
-  <article data-code="6273"><h2><b>6273</b><span>SMC</span></h2><div class="chart"></div></article>
-  <article data-code="6301"><h2><b>6301</b><span>小松製作所</span></h2><div class="chart"></div></article>
-  <article data-code="6302"><h2><b>6302</b><span>住友重機械工業</span></h2><div class="chart"></div></article>
-  <article data-code="6305"><h2><b>6305</b><span>日立建機</span></h2><div class="chart"></div></article>
-  <article data-code="6326"><h2><b>6326</b><span>クボタ</span></h2><div class="chart"></div></article>
-  <article data-code="6361"><h2><b>6361</b><span>荏原製作所</span></h2><div class="chart"></div></article>
-  <article data-code="6367"><h2><b>6367</b><span>ダイキン工業</span></h2><div class="chart"></div></article>
-  <article data-code="6471"><h2><b>6471</b><span>日本精工</span></h2><div class="chart"></div></article>
-  <article data-code="6472"><h2><b>6472</b><span>NTN</span></h2><div class="chart"></div></article>
-  <article data-code="6473"><h2><b>6473</b><span>ジェイテクト</span></h2><div class="chart"></div></article>
-  <article data-code="6479"><h2><b>6479</b><span>ミネベアミツミ</span></h2><div class="chart"></div></article>
-  <article data-code="6501"><h2><b>6501</b><span>日立製作所</span></h2><div class="chart"></div></article>
-  <article data-code="6503"><h2><b>6503</b><span>三菱電機</span></h2><div class="chart"></div></article>
-  <article data-code="6504"><h2><b>6504</b><span>富士電機</span></h2><div class="chart"></div></article>
-  <article data-code="6506"><h2><b>6506</b><span>安川電機</span></h2><div class="chart"></div></article>
-  <article data-code="6525"><h2><b>6525</b><span>KOKUSAI ELECTRIC</span></h2><div class="chart"></div></article>
-  <article data-code="6526"><h2><b>6526</b><span>ソシオネクスト</span></h2><div class="chart"></div></article>
-  <article data-code="6532"><h2><b>6532</b><span>ベイカレント</span></h2><div class="chart"></div></article>
-  <article data-code="6645"><h2><b>6645</b><span>オムロン</span></h2><div class="chart"></div></article>
-  <article data-code="6701"><h2><b>6701</b><span>日本電気</span></h2><div class="chart"></div></article>
-  <article data-code="6702"><h2><b>6702</b><span>富士通</span></h2><div class="chart"></div></article>
-  <article data-code="6723"><h2><b>6723</b><span>ルネサスエレクトロニクス</span></h2><div class="chart"></div></article>
-  <article data-code="6724"><h2><b>6724</b><span>セイコーエプソン</span></h2><div class="chart"></div></article>
-  <article data-code="6752"><h2><b>6752</b><span>パナソニックHD</span></h2><div class="chart"></div></article>
-  <article data-code="6753"><h2><b>6753</b><span>シャープ</span></h2><div class="chart"></div></article>
-  <article data-code="6758"><h2><b>6758</b><span>ソニーグループ</span></h2><div class="chart"></div></article>
-  <article data-code="6762"><h2><b>6762</b><span>TDK</span></h2><div class="chart"></div></article>
-  <article data-code="6770"><h2><b>6770</b><span>アルプスアルパイン</span></h2><div class="chart"></div></article>
-  <article data-code="6841"><h2><b>6841</b><span>横河電機</span></h2><div class="chart"></div></article>
-  <article data-code="6857"><h2><b>6857</b><span>アドバンテスト</span></h2><div class="chart"></div></article>
-  <article data-code="6861"><h2><b>6861</b><span>キーエンス</span></h2><div class="chart"></div></article>
-  <article data-code="6902"><h2><b>6902</b><span>デンソー</span></h2><div class="chart"></div></article>
-  <article data-code="6920"><h2><b>6920</b><span>レーザーテック</span></h2><div class="chart"></div></article>
-  <article data-code="6954"><h2><b>6954</b><span>ファナック</span></h2><div class="chart"></div></article>
-  <article data-code="6963"><h2><b>6963</b><span>ローム</span></h2><div class="chart"></div></article>
-  <article data-code="6971"><h2><b>6971</b><span>京セラ</span></h2><div class="chart"></div></article>
-  <article data-code="6976"><h2><b>6976</b><span>太陽誘電</span></h2><div class="chart"></div></article>
-  <article data-code="6981"><h2><b>6981</b><span>村田製作所</span></h2><div class="chart"></div></article>
-  <article data-code="6988"><h2><b>6988</b><span>日東電工</span></h2><div class="chart"></div></article>
-  <article data-code="7011"><h2><b>7011</b><span>三菱重工業</span></h2><div class="chart"></div></article>
-  <article data-code="7012"><h2><b>7012</b><span>川崎重工業</span></h2><div class="chart"></div></article>
-  <article data-code="7013"><h2><b>7013</b><span>IHI</span></h2><div class="chart"></div></article>
-  <article data-code="7186"><h2><b>7186</b><span>横浜FG</span></h2><div class="chart"></div></article>
-  <article data-code="7201"><h2><b>7201</b><span>日産自動車</span></h2><div class="chart"></div></article>
-  <article data-code="7202"><h2><b>7202</b><span>いすゞ自動車</span></h2><div class="chart"></div></article>
-  <article data-code="7203"><h2><b>7203</b><span>トヨタ自動車</span></h2><div class="chart"></div></article>
-  <article data-code="7211"><h2><b>7211</b><span>三菱自動車工業</span></h2><div class="chart"></div></article>
-  <article data-code="7261"><h2><b>7261</b><span>マツダ</span></h2><div class="chart"></div></article>
-  <article data-code="7267"><h2><b>7267</b><span>本田技研工業</span></h2><div class="chart"></div></article>
-  <article data-code="7269"><h2><b>7269</b><span>スズキ</span></h2><div class="chart"></div></article>
-  <article data-code="7270"><h2><b>7270</b><span>SUBARU</span></h2><div class="chart"></div></article>
-  <article data-code="7272"><h2><b>7272</b><span>ヤマハ発動機</span></h2><div class="chart"></div></article>
-  <article data-code="7453"><h2><b>7453</b><span>良品計画</span></h2><div class="chart"></div></article>
-  <article data-code="7532"><h2><b>7532</b><span>パン・パシフィック・インターナショナルHD</span></h2><div class="chart"></div></article>
-  <article data-code="7731"><h2><b>7731</b><span>ニコン</span></h2><div class="chart"></div></article>
-  <article data-code="7733"><h2><b>7733</b><span>オリンパス</span></h2><div class="chart"></div></article>
-  <article data-code="7735"><h2><b>7735</b><span>SCREENHD</span></h2><div class="chart"></div></article>
-  <article data-code="7741"><h2><b>7741</b><span>HOYA</span></h2><div class="chart"></div></article>
-  <article data-code="7751"><h2><b>7751</b><span>キヤノン</span></h2><div class="chart"></div></article>
-  <article data-code="7752"><h2><b>7752</b><span>リコー</span></h2><div class="chart"></div></article>
-  <article data-code="7832"><h2><b>7832</b><span>バンダイナムコHD</span></h2><div class="chart"></div></article>
-  <article data-code="7911"><h2><b>7911</b><span>TOPPANHD</span></h2><div class="chart"></div></article>
-  <article data-code="7912"><h2><b>7912</b><span>大日本印刷</span></h2><div class="chart"></div></article>
-  <article data-code="7951"><h2><b>7951</b><span>ヤマハ</span></h2><div class="chart"></div></article>
-  <article data-code="7974"><h2><b>7974</b><span>任天堂</span></h2><div class="chart"></div></article>
-  <article data-code="8001"><h2><b>8001</b><span>伊藤忠商事</span></h2><div class="chart"></div></article>
-  <article data-code="8002"><h2><b>8002</b><span>丸紅</span></h2><div class="chart"></div></article>
-  <article data-code="8015"><h2><b>8015</b><span>豊田通商</span></h2><div class="chart"></div></article>
-  <article data-code="8031"><h2><b>8031</b><span>三井物産</span></h2><div class="chart"></div></article>
-  <article data-code="8035"><h2><b>8035</b><span>東京エレクトロン</span></h2><div class="chart"></div></article>
-  <article data-code="8053"><h2><b>8053</b><span>住友商事</span></h2><div class="chart"></div></article>
-  <article data-code="8058"><h2><b>8058</b><span>三菱商事</span></h2><div class="chart"></div></article>
-  <article data-code="8233"><h2><b>8233</b><span>髙島屋</span></h2><div class="chart"></div></article>
-  <article data-code="8252"><h2><b>8252</b><span>丸井グループ</span></h2><div class="chart"></div></article>
-  <article data-code="8253"><h2><b>8253</b><span>クレディセゾン</span></h2><div class="chart"></div></article>
-  <article data-code="8267"><h2><b>8267</b><span>イオン</span></h2><div class="chart"></div></article>
-  <article data-code="8304"><h2><b>8304</b><span>あおぞら銀行</span></h2><div class="chart"></div></article>
-  <article data-code="8306"><h2><b>8306</b><span>三菱UFJフィナンシャル・グループ</span></h2><div class="chart"></div></article>
-  <article data-code="8308"><h2><b>8308</b><span>りそなHD</span></h2><div class="chart"></div></article>
-  <article data-code="8309"><h2><b>8309</b><span>三井住友トラスト・HD</span></h2><div class="chart"></div></article>
-  <article data-code="8316"><h2><b>8316</b><span>三井住友FG</span></h2><div class="chart"></div></article>
-  <article data-code="8331"><h2><b>8331</b><span>千葉銀行</span></h2><div class="chart"></div></article>
-  <article data-code="8354"><h2><b>8354</b><span>ふくおかFG</span></h2><div class="chart"></div></article>
-  <article data-code="8411"><h2><b>8411</b><span>みずほFG</span></h2><div class="chart"></div></article>
-  <article data-code="8591"><h2><b>8591</b><span>オリックス</span></h2><div class="chart"></div></article>
-  <article data-code="8601"><h2><b>8601</b><span>大和証券グループ本社</span></h2><div class="chart"></div></article>
-  <article data-code="8604"><h2><b>8604</b><span>野村HD</span></h2><div class="chart"></div></article>
-  <article data-code="8630"><h2><b>8630</b><span>SOMPOHD</span></h2><div class="chart"></div></article>
-  <article data-code="8697"><h2><b>8697</b><span>日本取引所グループ</span></h2><div class="chart"></div></article>
-  <article data-code="8725"><h2><b>8725</b><span>MS&amp;ADインシュアランスグループHD</span></h2><div class="chart"></div></article>
-  <article data-code="8750"><h2><b>8750</b><span>第一ライフグループ</span></h2><div class="chart"></div></article>
-  <article data-code="8766"><h2><b>8766</b><span>東京海上HD</span></h2><div class="chart"></div></article>
-  <article data-code="8795"><h2><b>8795</b><span>T&amp;DHD</span></h2><div class="chart"></div></article>
-  <article data-code="8801"><h2><b>8801</b><span>三井不動産</span></h2><div class="chart"></div></article>
-  <article data-code="8802"><h2><b>8802</b><span>三菱地所</span></h2><div class="chart"></div></article>
-  <article data-code="8804"><h2><b>8804</b><span>東京建物</span></h2><div class="chart"></div></article>
-  <article data-code="8830"><h2><b>8830</b><span>住友不動産</span></h2><div class="chart"></div></article>
-  <article data-code="9001"><h2><b>9001</b><span>東武鉄道</span></h2><div class="chart"></div></article>
-  <article data-code="9005"><h2><b>9005</b><span>東急</span></h2><div class="chart"></div></article>
-  <article data-code="9007"><h2><b>9007</b><span>小田急電鉄</span></h2><div class="chart"></div></article>
-  <article data-code="9008"><h2><b>9008</b><span>京王電鉄</span></h2><div class="chart"></div></article>
-  <article data-code="9009"><h2><b>9009</b><span>京成電鉄</span></h2><div class="chart"></div></article>
-  <article data-code="9020"><h2><b>9020</b><span>東日本旅客鉄道</span></h2><div class="chart"></div></article>
-  <article data-code="9021"><h2><b>9021</b><span>西日本旅客鉄道</span></h2><div class="chart"></div></article>
-  <article data-code="9022"><h2><b>9022</b><span>東海旅客鉄道</span></h2><div class="chart"></div></article>
-  <article data-code="9064"><h2><b>9064</b><span>ヤマトHD</span></h2><div class="chart"></div></article>
-  <article data-code="9101"><h2><b>9101</b><span>日本郵船</span></h2><div class="chart"></div></article>
-  <article data-code="9104"><h2><b>9104</b><span>商船三井</span></h2><div class="chart"></div></article>
-  <article data-code="9107"><h2><b>9107</b><span>川崎汽船</span></h2><div class="chart"></div></article>
-  <article data-code="9147"><h2><b>9147</b><span>NIPPON EXPRESSHD</span></h2><div class="chart"></div></article>
-  <article data-code="9201"><h2><b>9201</b><span>日本航空</span></h2><div class="chart"></div></article>
-  <article data-code="9202"><h2><b>9202</b><span>ANAHD</span></h2><div class="chart"></div></article>
-  <article data-code="9432"><h2><b>9432</b><span>NTT</span></h2><div class="chart"></div></article>
-  <article data-code="9433"><h2><b>9433</b><span>KDDI</span></h2><div class="chart"></div></article>
-  <article data-code="9434"><h2><b>9434</b><span>ソフトバンク</span></h2><div class="chart"></div></article>
-  <article data-code="9501"><h2><b>9501</b><span>東京電力HD</span></h2><div class="chart"></div></article>
-  <article data-code="9502"><h2><b>9502</b><span>中部電力</span></h2><div class="chart"></div></article>
-  <article data-code="9503"><h2><b>9503</b><span>関西電力</span></h2><div class="chart"></div></article>
-  <article data-code="9531"><h2><b>9531</b><span>東京ガス</span></h2><div class="chart"></div></article>
-  <article data-code="9532"><h2><b>9532</b><span>大阪ガス</span></h2><div class="chart"></div></article>
-  <article data-code="9602"><h2><b>9602</b><span>東宝</span></h2><div class="chart"></div></article>
-  <article data-code="9697"><h2><b>9697</b><span>カプコン</span></h2><div class="chart"></div></article>
-  <article data-code="9735"><h2><b>9735</b><span>セコム</span></h2><div class="chart"></div></article>
-  <article data-code="9766"><h2><b>9766</b><span>コナミグループ</span></h2><div class="chart"></div></article>
-  <article data-code="9843"><h2><b>9843</b><span>ニトリHD</span></h2><div class="chart"></div></article>
-  <article data-code="9983"><h2><b>9983</b><span>ファーストリテイリング</span></h2><div class="chart"></div></article>
-  <article data-code="9984"><h2><b>9984</b><span>ソフトバンクグループ</span></h2><div class="chart"></div></article>
+ <section id="wall" data-columns="4" aria-label="225銘柄のチャート">
+  <article data-code="1332" data-sector="水産"><h2><b>1332</b><span>ニッスイ</span></h2><div class="chart"></div></article>
+  <article data-code="1605" data-sector="鉱業"><h2><b>1605</b><span>INPEX</span></h2><div class="chart"></div></article>
+  <article data-code="1721" data-sector="建設"><h2><b>1721</b><span>コムシスHD</span></h2><div class="chart"></div></article>
+  <article data-code="1801" data-sector="建設"><h2><b>1801</b><span>大成建設</span></h2><div class="chart"></div></article>
+  <article data-code="1802" data-sector="建設"><h2><b>1802</b><span>大林組</span></h2><div class="chart"></div></article>
+  <article data-code="1803" data-sector="建設"><h2><b>1803</b><span>清水建設</span></h2><div class="chart"></div></article>
+  <article data-code="1808" data-sector="建設"><h2><b>1808</b><span>長谷工コーポレーション</span></h2><div class="chart"></div></article>
+  <article data-code="1812" data-sector="建設"><h2><b>1812</b><span>鹿島建設</span></h2><div class="chart"></div></article>
+  <article data-code="1925" data-sector="建設"><h2><b>1925</b><span>大和ハウス工業</span></h2><div class="chart"></div></article>
+  <article data-code="1928" data-sector="建設"><h2><b>1928</b><span>積水ハウス</span></h2><div class="chart"></div></article>
+  <article data-code="1963" data-sector="建設"><h2><b>1963</b><span>日揮HD</span></h2><div class="chart"></div></article>
+  <article data-code="2002" data-sector="食品"><h2><b>2002</b><span>日清製粉グループ本社</span></h2><div class="chart"></div></article>
+  <article data-code="2269" data-sector="食品"><h2><b>2269</b><span>明治HD</span></h2><div class="chart"></div></article>
+  <article data-code="2282" data-sector="食品"><h2><b>2282</b><span>日本ハム</span></h2><div class="chart"></div></article>
+  <article data-code="2413" data-sector="サービス"><h2><b>2413</b><span>エムスリー</span></h2><div class="chart"></div></article>
+  <article data-code="2432" data-sector="情報・通信"><h2><b>2432</b><span>ディー・エヌ・エー</span></h2><div class="chart"></div></article>
+  <article data-code="2501" data-sector="食品"><h2><b>2501</b><span>サッポロHD</span></h2><div class="chart"></div></article>
+  <article data-code="2502" data-sector="食品"><h2><b>2502</b><span>アサヒグループHD</span></h2><div class="chart"></div></article>
+  <article data-code="2503" data-sector="食品"><h2><b>2503</b><span>キリンHD</span></h2><div class="chart"></div></article>
+  <article data-code="2768" data-sector="商社"><h2><b>2768</b><span>双日</span></h2><div class="chart"></div></article>
+  <article data-code="2801" data-sector="食品"><h2><b>2801</b><span>キッコーマン</span></h2><div class="chart"></div></article>
+  <article data-code="2802" data-sector="食品"><h2><b>2802</b><span>味の素</span></h2><div class="chart"></div></article>
+  <article data-code="285A" data-sector="電気機器"><h2><b>285A</b><span>キオクシアHD</span></h2><div class="chart"></div></article>
+  <article data-code="2871" data-sector="食品"><h2><b>2871</b><span>ニチレイ</span></h2><div class="chart"></div></article>
+  <article data-code="2914" data-sector="食品"><h2><b>2914</b><span>日本たばこ産業</span></h2><div class="chart"></div></article>
+  <article data-code="3086" data-sector="小売業"><h2><b>3086</b><span>J.フロント リテイリング</span></h2><div class="chart"></div></article>
+  <article data-code="3092" data-sector="小売業"><h2><b>3092</b><span>ZOZO</span></h2><div class="chart"></div></article>
+  <article data-code="3099" data-sector="小売業"><h2><b>3099</b><span>三越伊勢丹HD</span></h2><div class="chart"></div></article>
+  <article data-code="3289" data-sector="不動産"><h2><b>3289</b><span>東急不動産HD</span></h2><div class="chart"></div></article>
+  <article data-code="3382" data-sector="小売業"><h2><b>3382</b><span>セブン&amp;アイ・HD</span></h2><div class="chart"></div></article>
+  <article data-code="3401" data-sector="繊維"><h2><b>3401</b><span>帝人</span></h2><div class="chart"></div></article>
+  <article data-code="3402" data-sector="繊維"><h2><b>3402</b><span>東レ</span></h2><div class="chart"></div></article>
+  <article data-code="3405" data-sector="化学"><h2><b>3405</b><span>クラレ</span></h2><div class="chart"></div></article>
+  <article data-code="3407" data-sector="化学"><h2><b>3407</b><span>旭化成</span></h2><div class="chart"></div></article>
+  <article data-code="3436" data-sector="非鉄金属製品"><h2><b>3436</b><span>SUMCO</span></h2><div class="chart"></div></article>
+  <article data-code="3659" data-sector="情報・通信"><h2><b>3659</b><span>ネクソン</span></h2><div class="chart"></div></article>
+  <article data-code="3697" data-sector="情報・通信"><h2><b>3697</b><span>SHIFT</span></h2><div class="chart"></div></article>
+  <article data-code="3861" data-sector="パルプ・紙"><h2><b>3861</b><span>王子HD</span></h2><div class="chart"></div></article>
+  <article data-code="4004" data-sector="化学"><h2><b>4004</b><span>レゾナック・HD</span></h2><div class="chart"></div></article>
+  <article data-code="4005" data-sector="化学"><h2><b>4005</b><span>住友化学</span></h2><div class="chart"></div></article>
+  <article data-code="4021" data-sector="化学"><h2><b>4021</b><span>日産化学</span></h2><div class="chart"></div></article>
+  <article data-code="4042" data-sector="化学"><h2><b>4042</b><span>東ソー</span></h2><div class="chart"></div></article>
+  <article data-code="4043" data-sector="化学"><h2><b>4043</b><span>トクヤマ</span></h2><div class="chart"></div></article>
+  <article data-code="4061" data-sector="化学"><h2><b>4061</b><span>デンカ</span></h2><div class="chart"></div></article>
+  <article data-code="4062" data-sector="電気機器"><h2><b>4062</b><span>イビデン</span></h2><div class="chart"></div></article>
+  <article data-code="4063" data-sector="化学"><h2><b>4063</b><span>信越化学工業</span></h2><div class="chart"></div></article>
+  <article data-code="4151" data-sector="医薬品"><h2><b>4151</b><span>協和キリン</span></h2><div class="chart"></div></article>
+  <article data-code="4183" data-sector="化学"><h2><b>4183</b><span>三井化学</span></h2><div class="chart"></div></article>
+  <article data-code="4188" data-sector="化学"><h2><b>4188</b><span>三菱ケミカルグループ</span></h2><div class="chart"></div></article>
+  <article data-code="4208" data-sector="化学"><h2><b>4208</b><span>UBE</span></h2><div class="chart"></div></article>
+  <article data-code="4307" data-sector="情報・通信"><h2><b>4307</b><span>野村総研</span></h2><div class="chart"></div></article>
+  <article data-code="4324" data-sector="サービス"><h2><b>4324</b><span>電通グループ</span></h2><div class="chart"></div></article>
+  <article data-code="4385" data-sector="情報・通信"><h2><b>4385</b><span>メルカリ</span></h2><div class="chart"></div></article>
+  <article data-code="4452" data-sector="化学"><h2><b>4452</b><span>花王</span></h2><div class="chart"></div></article>
+  <article data-code="4502" data-sector="医薬品"><h2><b>4502</b><span>武田薬品工業</span></h2><div class="chart"></div></article>
+  <article data-code="4503" data-sector="医薬品"><h2><b>4503</b><span>アステラス製薬</span></h2><div class="chart"></div></article>
+  <article data-code="4506" data-sector="医薬品"><h2><b>4506</b><span>住友ファーマ</span></h2><div class="chart"></div></article>
+  <article data-code="4507" data-sector="医薬品"><h2><b>4507</b><span>塩野義製薬</span></h2><div class="chart"></div></article>
+  <article data-code="4519" data-sector="医薬品"><h2><b>4519</b><span>中外製薬</span></h2><div class="chart"></div></article>
+  <article data-code="4523" data-sector="医薬品"><h2><b>4523</b><span>エーザイ</span></h2><div class="chart"></div></article>
+  <article data-code="4543" data-sector="精密機器"><h2><b>4543</b><span>テルモ</span></h2><div class="chart"></div></article>
+  <article data-code="4568" data-sector="医薬品"><h2><b>4568</b><span>第一三共</span></h2><div class="chart"></div></article>
+  <article data-code="4578" data-sector="医薬品"><h2><b>4578</b><span>大塚HD</span></h2><div class="chart"></div></article>
+  <article data-code="4661" data-sector="サービス"><h2><b>4661</b><span>オリエンタルランド</span></h2><div class="chart"></div></article>
+  <article data-code="4689" data-sector="情報・通信"><h2><b>4689</b><span>ラインヤフー</span></h2><div class="chart"></div></article>
+  <article data-code="4704" data-sector="情報・通信"><h2><b>4704</b><span>トレンド</span></h2><div class="chart"></div></article>
+  <article data-code="4751" data-sector="サービス"><h2><b>4751</b><span>サイバーエージェント</span></h2><div class="chart"></div></article>
+  <article data-code="4755" data-sector="サービス"><h2><b>4755</b><span>楽天</span></h2><div class="chart"></div></article>
+  <article data-code="4901" data-sector="化学"><h2><b>4901</b><span>富士フイルムHD</span></h2><div class="chart"></div></article>
+  <article data-code="4911" data-sector="化学"><h2><b>4911</b><span>資生堂</span></h2><div class="chart"></div></article>
+  <article data-code="5016" data-sector="非鉄金属製品"><h2><b>5016</b><span>JX金属</span></h2><div class="chart"></div></article>
+  <article data-code="5019" data-sector="石油"><h2><b>5019</b><span>出光興産</span></h2><div class="chart"></div></article>
+  <article data-code="5020" data-sector="石油"><h2><b>5020</b><span>ENEOSHD</span></h2><div class="chart"></div></article>
+  <article data-code="5101" data-sector="ゴム"><h2><b>5101</b><span>横浜ゴム</span></h2><div class="chart"></div></article>
+  <article data-code="5108" data-sector="ゴム"><h2><b>5108</b><span>ブリヂストン</span></h2><div class="chart"></div></article>
+  <article data-code="5201" data-sector="窯業"><h2><b>5201</b><span>AGC</span></h2><div class="chart"></div></article>
+  <article data-code="5214" data-sector="窯業"><h2><b>5214</b><span>日本電気硝子</span></h2><div class="chart"></div></article>
+  <article data-code="5233" data-sector="窯業"><h2><b>5233</b><span>太平洋セメント</span></h2><div class="chart"></div></article>
+  <article data-code="5301" data-sector="窯業"><h2><b>5301</b><span>東海カーボン</span></h2><div class="chart"></div></article>
+  <article data-code="5332" data-sector="窯業"><h2><b>5332</b><span>TOTO</span></h2><div class="chart"></div></article>
+  <article data-code="5333" data-sector="窯業"><h2><b>5333</b><span>NGK</span></h2><div class="chart"></div></article>
+  <article data-code="5401" data-sector="鉄鋼"><h2><b>5401</b><span>日本製鉄</span></h2><div class="chart"></div></article>
+  <article data-code="5406" data-sector="鉄鋼"><h2><b>5406</b><span>神戸製鋼所</span></h2><div class="chart"></div></article>
+  <article data-code="5411" data-sector="鉄鋼"><h2><b>5411</b><span>JFEHD</span></h2><div class="chart"></div></article>
+  <article data-code="5631" data-sector="機械"><h2><b>5631</b><span>日本製鋼所</span></h2><div class="chart"></div></article>
+  <article data-code="5706" data-sector="非鉄金属製品"><h2><b>5706</b><span>三井金属鉱業</span></h2><div class="chart"></div></article>
+  <article data-code="5711" data-sector="非鉄金属製品"><h2><b>5711</b><span>三菱マテリアル</span></h2><div class="chart"></div></article>
+  <article data-code="5713" data-sector="非鉄金属製品"><h2><b>5713</b><span>住友金属鉱山</span></h2><div class="chart"></div></article>
+  <article data-code="5714" data-sector="非鉄金属製品"><h2><b>5714</b><span>DOWAHD</span></h2><div class="chart"></div></article>
+  <article data-code="5801" data-sector="非鉄金属製品"><h2><b>5801</b><span>古河電気工業</span></h2><div class="chart"></div></article>
+  <article data-code="5802" data-sector="非鉄金属製品"><h2><b>5802</b><span>住友電気工業</span></h2><div class="chart"></div></article>
+  <article data-code="5803" data-sector="非鉄金属製品"><h2><b>5803</b><span>フジクラ</span></h2><div class="chart"></div></article>
+  <article data-code="5831" data-sector="銀行"><h2><b>5831</b><span>しずおかFG</span></h2><div class="chart"></div></article>
+  <article data-code="6098" data-sector="サービス"><h2><b>6098</b><span>リクルートHD</span></h2><div class="chart"></div></article>
+  <article data-code="6103" data-sector="機械"><h2><b>6103</b><span>オークマ</span></h2><div class="chart"></div></article>
+  <article data-code="6113" data-sector="機械"><h2><b>6113</b><span>アマダ</span></h2><div class="chart"></div></article>
+  <article data-code="6146" data-sector="精密機器"><h2><b>6146</b><span>ディスコ</span></h2><div class="chart"></div></article>
+  <article data-code="6178" data-sector="サービス"><h2><b>6178</b><span>日本郵政</span></h2><div class="chart"></div></article>
+  <article data-code="6273" data-sector="機械"><h2><b>6273</b><span>SMC</span></h2><div class="chart"></div></article>
+  <article data-code="6301" data-sector="機械"><h2><b>6301</b><span>小松製作所</span></h2><div class="chart"></div></article>
+  <article data-code="6302" data-sector="機械"><h2><b>6302</b><span>住友重機械工業</span></h2><div class="chart"></div></article>
+  <article data-code="6305" data-sector="機械"><h2><b>6305</b><span>日立建機</span></h2><div class="chart"></div></article>
+  <article data-code="6326" data-sector="機械"><h2><b>6326</b><span>クボタ</span></h2><div class="chart"></div></article>
+  <article data-code="6361" data-sector="機械"><h2><b>6361</b><span>荏原製作所</span></h2><div class="chart"></div></article>
+  <article data-code="6367" data-sector="機械"><h2><b>6367</b><span>ダイキン工業</span></h2><div class="chart"></div></article>
+  <article data-code="6471" data-sector="機械"><h2><b>6471</b><span>日本精工</span></h2><div class="chart"></div></article>
+  <article data-code="6472" data-sector="機械"><h2><b>6472</b><span>NTN</span></h2><div class="chart"></div></article>
+  <article data-code="6473" data-sector="機械"><h2><b>6473</b><span>ジェイテクト</span></h2><div class="chart"></div></article>
+  <article data-code="6479" data-sector="電気機器"><h2><b>6479</b><span>ミネベアミツミ</span></h2><div class="chart"></div></article>
+  <article data-code="6501" data-sector="電気機器"><h2><b>6501</b><span>日立製作所</span></h2><div class="chart"></div></article>
+  <article data-code="6503" data-sector="電気機器"><h2><b>6503</b><span>三菱電機</span></h2><div class="chart"></div></article>
+  <article data-code="6504" data-sector="電気機器"><h2><b>6504</b><span>富士電機</span></h2><div class="chart"></div></article>
+  <article data-code="6506" data-sector="電気機器"><h2><b>6506</b><span>安川電機</span></h2><div class="chart"></div></article>
+  <article data-code="6525" data-sector="電気機器"><h2><b>6525</b><span>KOKUSAI ELECTRIC</span></h2><div class="chart"></div></article>
+  <article data-code="6526" data-sector="電気機器"><h2><b>6526</b><span>ソシオネクスト</span></h2><div class="chart"></div></article>
+  <article data-code="6532" data-sector="サービス"><h2><b>6532</b><span>ベイカレント</span></h2><div class="chart"></div></article>
+  <article data-code="6645" data-sector="電気機器"><h2><b>6645</b><span>オムロン</span></h2><div class="chart"></div></article>
+  <article data-code="6701" data-sector="電気機器"><h2><b>6701</b><span>日本電気</span></h2><div class="chart"></div></article>
+  <article data-code="6702" data-sector="電気機器"><h2><b>6702</b><span>富士通</span></h2><div class="chart"></div></article>
+  <article data-code="6723" data-sector="電気機器"><h2><b>6723</b><span>ルネサスエレクトロニクス</span></h2><div class="chart"></div></article>
+  <article data-code="6724" data-sector="電気機器"><h2><b>6724</b><span>セイコーエプソン</span></h2><div class="chart"></div></article>
+  <article data-code="6752" data-sector="電気機器"><h2><b>6752</b><span>パナソニックHD</span></h2><div class="chart"></div></article>
+  <article data-code="6753" data-sector="電気機器"><h2><b>6753</b><span>シャープ</span></h2><div class="chart"></div></article>
+  <article data-code="6758" data-sector="電気機器"><h2><b>6758</b><span>ソニーグループ</span></h2><div class="chart"></div></article>
+  <article data-code="6762" data-sector="電気機器"><h2><b>6762</b><span>TDK</span></h2><div class="chart"></div></article>
+  <article data-code="6770" data-sector="電気機器"><h2><b>6770</b><span>アルプスアルパイン</span></h2><div class="chart"></div></article>
+  <article data-code="6841" data-sector="電気機器"><h2><b>6841</b><span>横河電機</span></h2><div class="chart"></div></article>
+  <article data-code="6857" data-sector="電気機器"><h2><b>6857</b><span>アドバンテスト</span></h2><div class="chart"></div></article>
+  <article data-code="6861" data-sector="電気機器"><h2><b>6861</b><span>キーエンス</span></h2><div class="chart"></div></article>
+  <article data-code="6902" data-sector="電気機器"><h2><b>6902</b><span>デンソー</span></h2><div class="chart"></div></article>
+  <article data-code="6920" data-sector="電気機器"><h2><b>6920</b><span>レーザーテック</span></h2><div class="chart"></div></article>
+  <article data-code="6954" data-sector="電気機器"><h2><b>6954</b><span>ファナック</span></h2><div class="chart"></div></article>
+  <article data-code="6963" data-sector="電気機器"><h2><b>6963</b><span>ローム</span></h2><div class="chart"></div></article>
+  <article data-code="6971" data-sector="電気機器"><h2><b>6971</b><span>京セラ</span></h2><div class="chart"></div></article>
+  <article data-code="6976" data-sector="電気機器"><h2><b>6976</b><span>太陽誘電</span></h2><div class="chart"></div></article>
+  <article data-code="6981" data-sector="電気機器"><h2><b>6981</b><span>村田製作所</span></h2><div class="chart"></div></article>
+  <article data-code="6988" data-sector="化学"><h2><b>6988</b><span>日東電工</span></h2><div class="chart"></div></article>
+  <article data-code="7011" data-sector="機械"><h2><b>7011</b><span>三菱重工業</span></h2><div class="chart"></div></article>
+  <article data-code="7012" data-sector="造船"><h2><b>7012</b><span>川崎重工業</span></h2><div class="chart"></div></article>
+  <article data-code="7013" data-sector="機械"><h2><b>7013</b><span>IHI</span></h2><div class="chart"></div></article>
+  <article data-code="7186" data-sector="銀行"><h2><b>7186</b><span>横浜FG</span></h2><div class="chart"></div></article>
+  <article data-code="7201" data-sector="自動車"><h2><b>7201</b><span>日産自動車</span></h2><div class="chart"></div></article>
+  <article data-code="7202" data-sector="自動車"><h2><b>7202</b><span>いすゞ自動車</span></h2><div class="chart"></div></article>
+  <article data-code="7203" data-sector="自動車"><h2><b>7203</b><span>トヨタ自動車</span></h2><div class="chart"></div></article>
+  <article data-code="7211" data-sector="自動車"><h2><b>7211</b><span>三菱自動車工業</span></h2><div class="chart"></div></article>
+  <article data-code="7261" data-sector="自動車"><h2><b>7261</b><span>マツダ</span></h2><div class="chart"></div></article>
+  <article data-code="7267" data-sector="自動車"><h2><b>7267</b><span>本田技研工業</span></h2><div class="chart"></div></article>
+  <article data-code="7269" data-sector="自動車"><h2><b>7269</b><span>スズキ</span></h2><div class="chart"></div></article>
+  <article data-code="7270" data-sector="自動車"><h2><b>7270</b><span>SUBARU</span></h2><div class="chart"></div></article>
+  <article data-code="7272" data-sector="自動車"><h2><b>7272</b><span>ヤマハ発動機</span></h2><div class="chart"></div></article>
+  <article data-code="7453" data-sector="小売業"><h2><b>7453</b><span>良品計画</span></h2><div class="chart"></div></article>
+  <article data-code="7532" data-sector="小売業"><h2><b>7532</b><span>パン・パシフィック・インターナショナルHD</span></h2><div class="chart"></div></article>
+  <article data-code="7731" data-sector="精密機器"><h2><b>7731</b><span>ニコン</span></h2><div class="chart"></div></article>
+  <article data-code="7733" data-sector="精密機器"><h2><b>7733</b><span>オリンパス</span></h2><div class="chart"></div></article>
+  <article data-code="7735" data-sector="電気機器"><h2><b>7735</b><span>SCREENHD</span></h2><div class="chart"></div></article>
+  <article data-code="7741" data-sector="精密機器"><h2><b>7741</b><span>HOYA</span></h2><div class="chart"></div></article>
+  <article data-code="7751" data-sector="電気機器"><h2><b>7751</b><span>キヤノン</span></h2><div class="chart"></div></article>
+  <article data-code="7752" data-sector="電気機器"><h2><b>7752</b><span>リコー</span></h2><div class="chart"></div></article>
+  <article data-code="7832" data-sector="その他製造"><h2><b>7832</b><span>バンダイナムコHD</span></h2><div class="chart"></div></article>
+  <article data-code="7911" data-sector="その他製造"><h2><b>7911</b><span>TOPPANHD</span></h2><div class="chart"></div></article>
+  <article data-code="7912" data-sector="その他製造"><h2><b>7912</b><span>大日本印刷</span></h2><div class="chart"></div></article>
+  <article data-code="7951" data-sector="その他製造"><h2><b>7951</b><span>ヤマハ</span></h2><div class="chart"></div></article>
+  <article data-code="7974" data-sector="情報・通信"><h2><b>7974</b><span>任天堂</span></h2><div class="chart"></div></article>
+  <article data-code="8001" data-sector="商社"><h2><b>8001</b><span>伊藤忠商事</span></h2><div class="chart"></div></article>
+  <article data-code="8002" data-sector="商社"><h2><b>8002</b><span>丸紅</span></h2><div class="chart"></div></article>
+  <article data-code="8015" data-sector="商社"><h2><b>8015</b><span>豊田通商</span></h2><div class="chart"></div></article>
+  <article data-code="8031" data-sector="商社"><h2><b>8031</b><span>三井物産</span></h2><div class="chart"></div></article>
+  <article data-code="8035" data-sector="電気機器"><h2><b>8035</b><span>東京エレクトロン</span></h2><div class="chart"></div></article>
+  <article data-code="8053" data-sector="商社"><h2><b>8053</b><span>住友商事</span></h2><div class="chart"></div></article>
+  <article data-code="8058" data-sector="商社"><h2><b>8058</b><span>三菱商事</span></h2><div class="chart"></div></article>
+  <article data-code="8233" data-sector="小売業"><h2><b>8233</b><span>髙島屋</span></h2><div class="chart"></div></article>
+  <article data-code="8252" data-sector="小売業"><h2><b>8252</b><span>丸井グループ</span></h2><div class="chart"></div></article>
+  <article data-code="8253" data-sector="その他金融"><h2><b>8253</b><span>クレディセゾン</span></h2><div class="chart"></div></article>
+  <article data-code="8267" data-sector="小売業"><h2><b>8267</b><span>イオン</span></h2><div class="chart"></div></article>
+  <article data-code="8304" data-sector="銀行"><h2><b>8304</b><span>あおぞら銀行</span></h2><div class="chart"></div></article>
+  <article data-code="8306" data-sector="銀行"><h2><b>8306</b><span>三菱UFJフィナンシャル・グループ</span></h2><div class="chart"></div></article>
+  <article data-code="8308" data-sector="銀行"><h2><b>8308</b><span>りそなHD</span></h2><div class="chart"></div></article>
+  <article data-code="8309" data-sector="銀行"><h2><b>8309</b><span>三井住友トラスト・HD</span></h2><div class="chart"></div></article>
+  <article data-code="8316" data-sector="銀行"><h2><b>8316</b><span>三井住友FG</span></h2><div class="chart"></div></article>
+  <article data-code="8331" data-sector="銀行"><h2><b>8331</b><span>千葉銀行</span></h2><div class="chart"></div></article>
+  <article data-code="8354" data-sector="銀行"><h2><b>8354</b><span>ふくおかFG</span></h2><div class="chart"></div></article>
+  <article data-code="8411" data-sector="銀行"><h2><b>8411</b><span>みずほFG</span></h2><div class="chart"></div></article>
+  <article data-code="8591" data-sector="その他金融"><h2><b>8591</b><span>オリックス</span></h2><div class="chart"></div></article>
+  <article data-code="8601" data-sector="証券"><h2><b>8601</b><span>大和証券グループ本社</span></h2><div class="chart"></div></article>
+  <article data-code="8604" data-sector="証券"><h2><b>8604</b><span>野村HD</span></h2><div class="chart"></div></article>
+  <article data-code="8630" data-sector="保険"><h2><b>8630</b><span>SOMPOHD</span></h2><div class="chart"></div></article>
+  <article data-code="8697" data-sector="その他金融"><h2><b>8697</b><span>日本取引所グループ</span></h2><div class="chart"></div></article>
+  <article data-code="8725" data-sector="保険"><h2><b>8725</b><span>MS&amp;ADインシュアランスグループHD</span></h2><div class="chart"></div></article>
+  <article data-code="8750" data-sector="保険"><h2><b>8750</b><span>第一ライフグループ</span></h2><div class="chart"></div></article>
+  <article data-code="8766" data-sector="保険"><h2><b>8766</b><span>東京海上HD</span></h2><div class="chart"></div></article>
+  <article data-code="8795" data-sector="保険"><h2><b>8795</b><span>T&amp;DHD</span></h2><div class="chart"></div></article>
+  <article data-code="8801" data-sector="不動産"><h2><b>8801</b><span>三井不動産</span></h2><div class="chart"></div></article>
+  <article data-code="8802" data-sector="不動産"><h2><b>8802</b><span>三菱地所</span></h2><div class="chart"></div></article>
+  <article data-code="8804" data-sector="不動産"><h2><b>8804</b><span>東京建物</span></h2><div class="chart"></div></article>
+  <article data-code="8830" data-sector="不動産"><h2><b>8830</b><span>住友不動産</span></h2><div class="chart"></div></article>
+  <article data-code="9001" data-sector="鉄道・バス"><h2><b>9001</b><span>東武鉄道</span></h2><div class="chart"></div></article>
+  <article data-code="9005" data-sector="鉄道・バス"><h2><b>9005</b><span>東急</span></h2><div class="chart"></div></article>
+  <article data-code="9007" data-sector="鉄道・バス"><h2><b>9007</b><span>小田急電鉄</span></h2><div class="chart"></div></article>
+  <article data-code="9008" data-sector="鉄道・バス"><h2><b>9008</b><span>京王電鉄</span></h2><div class="chart"></div></article>
+  <article data-code="9009" data-sector="鉄道・バス"><h2><b>9009</b><span>京成電鉄</span></h2><div class="chart"></div></article>
+  <article data-code="9020" data-sector="鉄道・バス"><h2><b>9020</b><span>東日本旅客鉄道</span></h2><div class="chart"></div></article>
+  <article data-code="9021" data-sector="鉄道・バス"><h2><b>9021</b><span>西日本旅客鉄道</span></h2><div class="chart"></div></article>
+  <article data-code="9022" data-sector="鉄道・バス"><h2><b>9022</b><span>東海旅客鉄道</span></h2><div class="chart"></div></article>
+  <article data-code="9064" data-sector="陸運"><h2><b>9064</b><span>ヤマトHD</span></h2><div class="chart"></div></article>
+  <article data-code="9101" data-sector="海運"><h2><b>9101</b><span>日本郵船</span></h2><div class="chart"></div></article>
+  <article data-code="9104" data-sector="海運"><h2><b>9104</b><span>商船三井</span></h2><div class="chart"></div></article>
+  <article data-code="9107" data-sector="海運"><h2><b>9107</b><span>川崎汽船</span></h2><div class="chart"></div></article>
+  <article data-code="9147" data-sector="陸運"><h2><b>9147</b><span>NIPPON EXPRESSHD</span></h2><div class="chart"></div></article>
+  <article data-code="9201" data-sector="空運"><h2><b>9201</b><span>日本航空</span></h2><div class="chart"></div></article>
+  <article data-code="9202" data-sector="空運"><h2><b>9202</b><span>ANAHD</span></h2><div class="chart"></div></article>
+  <article data-code="9432" data-sector="情報・通信"><h2><b>9432</b><span>NTT</span></h2><div class="chart"></div></article>
+  <article data-code="9433" data-sector="情報・通信"><h2><b>9433</b><span>KDDI</span></h2><div class="chart"></div></article>
+  <article data-code="9434" data-sector="情報・通信"><h2><b>9434</b><span>ソフトバンク</span></h2><div class="chart"></div></article>
+  <article data-code="9501" data-sector="電力"><h2><b>9501</b><span>東京電力HD</span></h2><div class="chart"></div></article>
+  <article data-code="9502" data-sector="電力"><h2><b>9502</b><span>中部電力</span></h2><div class="chart"></div></article>
+  <article data-code="9503" data-sector="電力"><h2><b>9503</b><span>関西電力</span></h2><div class="chart"></div></article>
+  <article data-code="9531" data-sector="ガス"><h2><b>9531</b><span>東京ガス</span></h2><div class="chart"></div></article>
+  <article data-code="9532" data-sector="ガス"><h2><b>9532</b><span>大阪ガス</span></h2><div class="chart"></div></article>
+  <article data-code="9602" data-sector="情報・通信"><h2><b>9602</b><span>東宝</span></h2><div class="chart"></div></article>
+  <article data-code="9697" data-sector="情報・通信"><h2><b>9697</b><span>カプコン</span></h2><div class="chart"></div></article>
+  <article data-code="9735" data-sector="サービス"><h2><b>9735</b><span>セコム</span></h2><div class="chart"></div></article>
+  <article data-code="9766" data-sector="情報・通信"><h2><b>9766</b><span>コナミグループ</span></h2><div class="chart"></div></article>
+  <article data-code="9843" data-sector="小売業"><h2><b>9843</b><span>ニトリHD</span></h2><div class="chart"></div></article>
+  <article data-code="9983" data-sector="小売業"><h2><b>9983</b><span>ファーストリテイリング</span></h2><div class="chart"></div></article>
+  <article data-code="9984" data-sector="情報・通信"><h2><b>9984</b><span>ソフトバンクグループ</span></h2><div class="chart"></div></article>
  </section>
- <aside>銘柄の基準日　2026年10月1日。<a href="https://ja.wikipedia.org/w/index.php?title=日経平均株価&amp;oldid=112268956" rel="noopener noreferrer" target="_blank">ウィキペディア日本語版「日経平均株価」執筆者</a>の構成銘柄一覧をコード順に並べ替え、一部の名称を短縮しました。銘柄一覧は <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" rel="noopener noreferrer" target="_blank">CC BY-SA 4.0</a>。チャートはVunelixの公式ウィジェットから直接表示します。銘柄一覧のライセンスにチャートは含まれません。</aside>
+ <aside>銘柄の基準日　2026年10月1日。<a href="https://ja.wikipedia.org/w/index.php?title=日経平均株価&amp;oldid=112268956" rel="noopener noreferrer" target="_blank">ウィキペディア日本語版「日経平均株価」執筆者</a>の構成銘柄一覧と業種区分（2026年12月24日の版）をもとに、コード順に並べ替え、一部の名称を短縮しました。業種区分は東証33業種とは異なります。銘柄一覧は <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" rel="noopener noreferrer" target="_blank">CC BY-SA 4.0</a>。チャートはVunelixの公式ウィジェットから直接表示します。銘柄一覧のライセンスにチャートは含まれません。</aside>
 </main>
 <!--BOTTOM-->
 </body>
