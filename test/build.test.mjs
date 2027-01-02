@@ -43,6 +43,15 @@ test('stock charts load the official daily widgets without file prompts or quote
  assert.deepEqual([...page.matchAll(/<script [^>]*src="([^"?]+)/g)].map(m=>m[1]),['/stock-charts.js'])
  assert.doesNotMatch(read('stock-charts.js'),/fetch\(|XMLHttpRequest|sendBeacon|localStorage|innerHTML|DOMParser|indexedDB/)
 })
+test('the indicator boxes switch every chart through the provider function',()=>{
+ const page=read('stock-charts/index.html'),script=read('stock-charts.js')
+ const boxes=[...page.matchAll(/name="study" value="([a-z0-9]+)"( checked)?/g)].map(m=>[m[1],!!m[2]])
+ assert.deepEqual(boxes,[['ma5',true],['ma25',true],['ma75',true],['bb',false],['volume',true],['rsi',false],['bias',false]])
+ for(const [id] of boxes)assert.match(script,new RegExp('\\b'+id+':\\{type:'),id)
+ assert.match(script,/addIndicator\(/);assert.match(script,/removeIndicator\(/)
+ // The deviation is measured from an exponential average; the page has to say so.
+ assert.match(page,/乖離率 25日EMA/);assert.match(page,/終値と25日EMAの乖離率/)
+})
 test('only the verified chart page loads the specific jsDelivr widget dependencies',()=>{
  const chart=read('stock-charts/index.html')
  const policy=chart.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1]
