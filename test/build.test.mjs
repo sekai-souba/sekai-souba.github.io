@@ -33,7 +33,7 @@ test('stock charts load the official daily widgets without file prompts or quote
  assert.ok(read('index.html').split('href="/stock-charts/"').length>=3)
  assert.match(page,/connect-src https:\/\/vunelix\.com/)
  assert.doesNotMatch(page,/stock-life|type="file"|\.csv|日足ファイル|CSV/i)
- const codes=[...page.matchAll(/<article data-code="([0-9A-Z]{4})">/g)].map(m=>m[1])
+ const codes=[...page.matchAll(/<article data-code="([0-9A-Z]{4})" data-sector="[^"]+">/g)].map(m=>m[1])
  assert.equal(codes.length,225)
  assert.equal(new Set(codes).size,225)
  for(const code of ['7203','285A','9983'])assert.ok(codes.includes(code))
@@ -50,7 +50,27 @@ test('the indicator boxes switch every chart through the provider function',()=>
  for(const [id] of boxes)assert.match(script,new RegExp('\\b'+id+':\\{type:'),id)
  assert.match(script,/addIndicator\(/);assert.match(script,/removeIndicator\(/)
  // The deviation is measured from an exponential average; the page has to say so.
- assert.match(page,/乖離率 25日EMA/);assert.match(page,/終値と25日EMAの乖離率/)
+ assert.match(page,/乖離率 25日EMA/);assert.match(page,/PPO＝終値とEMAの乖離率/)
+})
+test('daily, weekly and monthly charts can be chosen, daily first',()=>{
+ const page=read('stock-charts/index.html'),script=read('stock-charts.js')
+ assert.deepEqual([...page.matchAll(/name="frame" value="(\w+)"( checked)?>([^<]+)/g)].map(m=>[m[1],!!m[2],m[3]]),[['1D',true,'日足'],['1W',false,'週足'],['1M',false,'月足']])
+ for(const means of ['5,25,75','13,26,52','12,24,60'])assert.ok(script.includes('['+means+']'),means)
+})
+test('the once-a-day update of the stock charts is stated where visitors look',()=>{
+ assert.match(read('stock-charts/index.html'),/1日1回更新（平日17:00）/)
+ assert.match(read('stock-charts/index.html'),/開いたときはその時点のデータ/)
+ assert.match(read('update-frequency/index.html'),/日本株の個別銘柄チャート<\/a>.*?1日1回（平日17:00、日本時間）/s)
+ assert.match(read('data-sources/index.html'),/Vunelix/)
+})
+test('every stock has one sector and the sector list counts all 225',()=>{
+ const page=read('stock-charts/index.html'),count={}
+ for(const [,name] of page.matchAll(/<article data-code="[^"]+" data-sector="([^"]+)">/g))count[name]=(count[name]??0)+1
+ const options=[...page.matchAll(/<option value="([^"]+)">([^<]+)（(\d+)）<\/option>/g)].map(m=>{assert.equal(m[1],m[2]);return [m[1],Number(m[3])]})
+ assert.deepEqual(Object.fromEntries(options),count)
+ assert.equal(options.reduce((n,x)=>n+x[1],0),225);assert.equal(options.length,34)
+ // The sectors come from the same CC BY-SA page as the list of stocks.
+ assert.match(page,/構成銘柄一覧と業種区分/);assert.match(page,/東証33業種とは異なります/)
 })
 test('only the verified chart page loads the specific jsDelivr widget dependencies',()=>{
  const chart=read('stock-charts/index.html')
