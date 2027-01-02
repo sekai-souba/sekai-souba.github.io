@@ -19,10 +19,23 @@
  <div class="tools">
   <div class="group" role="group" aria-label="列数"><button data-cols="4" aria-pressed="true">4列</button><button data-cols="6" aria-pressed="false">6列</button></div>
   <input id="filter" type="search" placeholder="コード・銘柄名で検索" aria-label="コード・銘柄名で絞り込み" autocomplete="off" maxlength="60">
-  <label><input type="checkbox" id="toolbar">指標ツール</label>
+  <label><input type="checkbox" id="toolbar">個別ツール</label>
   <output>225 / 225 銘柄</output>
+  <fieldset id="studies"><legend>指標（全銘柄）</legend>
+   <label><input type="checkbox" id="all">すべて</label>
+   <label><input type="checkbox" id="ma" checked>移動平均</label>
+   <label class="sub ma5"><input type="checkbox" name="study" value="ma5" checked>5日</label>
+   <label class="sub ma25"><input type="checkbox" name="study" value="ma25" checked>25日</label>
+   <label class="sub ma75"><input type="checkbox" name="study" value="ma75" checked>75日</label>
+   <label class="bb"><input type="checkbox" name="study" value="bb">BB 20日 ±2σ</label>
+   <label class="volume"><input type="checkbox" name="study" value="volume" checked>出来高</label>
+   <label class="rsi"><input type="checkbox" name="study" value="rsi">RSI 14日</label>
+   <label class="bias"><input type="checkbox" name="study" value="bias">乖離率 25日EMA</label>
+  </fieldset>
  </div>
- <p id="help" hidden>チャート上部のメニューから、銘柄ごとに指標を選べます。表示の切り替えで設定がリセットされることがあります。</p>
+ <p id="help" hidden>チャート上部のメニューから、銘柄ごとに別の指標を足せます。上の一括指標や列数を切り替えると、個別の設定がリセットされることがあります。</p>
+ <p id="names" hidden>チャート内の名称　<span data-for="volume">SIMPLE VOLUME INDICATOR＝出来高（株）</span><span data-for="rsi">RSI＝14日（％）</span><span data-for="bias">PPO (1, 25, 1)＝終値と25日EMAの乖離率（％）</span></p>
+ <p id="nostudy" hidden role="status">一部のチャートで指標を表示できませんでした。日足はそのままご覧いただけます。</p>
  <p id="warning" hidden role="alert">チャートを読み込めませんでした。通信環境やブラウザの設定を確認してください。<button id="retry">再読み込み</button></p>
  <noscript>日足の表示にはJavaScriptが必要です。</noscript>
  <p id="empty" hidden>該当する銘柄がありません。</p>
