@@ -43,6 +43,18 @@ test('stock charts load the official daily widgets without file prompts or quote
  assert.deepEqual([...page.matchAll(/<script [^>]*src="([^"?]+)/g)].map(m=>m[1]),['/stock-charts.js'])
  assert.doesNotMatch(read('stock-charts.js'),/fetch\(|XMLHttpRequest|sendBeacon|localStorage|innerHTML|DOMParser|indexedDB/)
 })
+test('only the verified chart page loads the specific jsDelivr widget dependencies',()=>{
+ const chart=read('stock-charts/index.html')
+ const policy=chart.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1]
+ const cdn='https://cdn.jsdelivr.net/gh/fcsapi/chart-js@latest/src/'
+ const allowed=directive=>policy.split(';').map(x=>x.trim()).find(x=>x.startsWith(directive+' ')).split(' ').filter(x=>x.includes('jsdelivr'))
+ assert.deepEqual(allowed('script-src'),[cdn+'fcsapi-chart.js',cdn+'chunks/'])
+ assert.deepEqual(allowed('style-src'),[cdn+'fcsapi-chart.css'])
+ assert.deepEqual(allowed('connect-src'),[])
+ assert.doesNotMatch(policy,/unsafe-eval/)
+ assert.deepEqual(pages.filter(p=>read(p).includes('name="vunelix-verify"')),['stock-charts/index.html'])
+ assert.match(read('privacy/index.html'),/jsDelivr/)
+})
 test('nothing is left to fill in on the published site',()=>{
  for(const p of pages)assert.ok(!/未入力|公開前に入力|undefined|NaN|\[object/.test(read(p)),p)
  assert.equal(existsSync(join(site,'operator','index.html')),!!config.operator);assert.equal(existsSync(join(site,'contact','index.html')),!!config.contact)

@@ -31,7 +31,7 @@ export const info=[
 {path:'privacy',hint:'保存する設定・外部に送られる情報',name:'プライバシーポリシー',heading:'プライバシーポリシー',title:'プライバシーポリシー｜世界の相場',description:'世界の相場で、閲覧にともなって外部に送られる情報、ブラウザに保存される設定、アクセス解析、広告の扱いを説明します。',related:['terms','data-sources','about'],
  body:({ads,config})=>lead('当サイトは会員登録がなく、氏名やメールアドレスを集める仕組みを持ちません。閲覧にともなって、次の情報が扱われます。')+
  text('<h2>ブラウザに保存するもの</h2><p>表示モード、選んだ市場と並び順、お気に入り、期間、列数などの設定を、お使いのブラウザの保存領域（localStorage）に保存します。当サイトの運営者には送られません。ブラウザの設定から、いつでも消せます。</p>'+
- '<h2>日本株の日足チャート（Vunelix）</h2><p>日本株チャート一覧では、端末からVunelixのサーバーに接続し、公式ウィジェットを表示します。IPアドレス、サイトのドメイン、ブラウザの種類、表示対象の銘柄コードなどが送られます。詳しくは'+out('https://vunelix.com/privacy-policy','Vunelixのプライバシーポリシー')+'をご確認ください。</p>'+
+ '<h2>日本株の日足チャート（Vunelix）</h2><p>日本株チャート一覧では、端末からVunelixのサーバーに接続し、公式ウィジェットを表示します。VunelixにはIPアドレス、サイトのドメイン、ブラウザの種類、表示対象の銘柄コードなどが送られます。描画用ファイルの読み込み時には、配信サービスのjsDelivrにもIPアドレスやサイトのドメインなどが送られます。詳しくは'+out('https://vunelix.com/privacy-policy','Vunelixのプライバシーポリシー')+'をご確認ください。</p>'+
  '<h2>チャートの表示（TradingView）</h2><p>株価指数や為替などのチャートは、TradingView, Inc. の公式ウィジェットです。表示のとき、お使いの端末からTradingViewのサーバーへ直接つながり、IPアドレス、閲覧しているページのアドレス、ブラウザの種類などが送られます。取り扱いは'+out('https://jp.tradingview.com/privacy-policy/','TradingViewのプライバシーポリシー')+'をご覧ください。TradingViewの案内では、ウィジェットはCookieを使わないとされています（2026年12月20日確認）。</p>'+
  '<h2>アクセス数の計測（Cloudflare Web Analytics）</h2><p>閲覧されたページ、参照元のサイト、国、端末やブラウザの種類、表示にかかった時間などを、'+out('https://www.cloudflare.com/web-analytics/','Cloudflare Web Analytics')+'で集計しています。Cookieは使わず、個人を特定する目的では利用しません。結果は、サイトの改善のために運営者だけが見ます。</p>'+
  '<h2>サイトの配信（GitHub Pages）</h2><p>当サイトはGitHub Pagesから配信しています。GitHubは、安全のために閲覧者のIPアドレスを記録しています。詳しくは'+out('https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement','GitHubのプライバシーに関する声明')+'をご覧ください。</p>'+
