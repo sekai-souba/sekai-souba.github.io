@@ -22,11 +22,20 @@ test('each page has its own title, description, address and one main heading, an
   if(p!=='daily.html')assert.equal(html.match(/<h1/g)?.length,1,p) // the daily page writes its heading by script
   assert.ok(text.length>=20&&text.length<=170,p+' '+text.length)
   for(const [,json] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g))JSON.parse(json)
-  assert.ok(html.includes('static.cloudflareinsights.com')&&html.includes(config.googleVerification),p)
+  assert.equal(html.includes('static.cloudflareinsights.com'),p!=='stock-charts/index.html',p)
+  assert.ok(html.includes(config.googleVerification),p)
  }
  assert.match(read('404.html'),/noindex/);assert.ok(!map.includes('404'));assert.match(read('robots.txt'),/Sitemap: https:\/\/example\.github\.io\/sitemap\.xml/)
 })
 test('the explanations can be read without JavaScript',()=>{for(const p of ['nikkei225','interest-rate-gap','calendar']){const words=read(p+'/index.html').replace(/<script[\s\S]*?<\/script>/g,'').replace(/<[^>]+>/g,'');assert.ok(words.length>1500,p+' '+words.length)}})
+test('stock charts are linked from Japan and handle files without third-party scripts',()=>{
+ const page=read('stock-charts/index.html')
+ assert.ok(read('index.html').split('href="/stock-charts/"').length>=3)
+ assert.match(page,/connect-src 'none'/)
+ assert.deepEqual([...page.matchAll(/<script [^>]*src="([^"?]+)/g)].map(m=>m[1]),['/stock-charts.js'])
+ for(const s of ['mini6','4m4col'])assert.ok(page.includes('https://www.stock-life.net/theme/related/a101-nikkei225.html?size='+s+'"'))
+ assert.doesNotMatch(read('stock-charts.js'),/fetch\(|XMLHttpRequest|sendBeacon|localStorage|innerHTML|DOMParser|indexedDB/)
+})
 test('nothing is left to fill in on the published site',()=>{
  for(const p of pages)assert.ok(!/未入力|公開前に入力|undefined|NaN|\[object/.test(read(p)),p)
  assert.equal(existsSync(join(site,'operator','index.html')),!!config.operator);assert.equal(existsSync(join(site,'contact','index.html')),!!config.contact)

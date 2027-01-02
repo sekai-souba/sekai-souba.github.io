@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>日本株チャート一覧｜日足を4列・6列で比較｜世界の相場</title>
+<meta name="description" content="日経225のチャート一覧を外部サイトで開くか、お手元の日足ファイルをブラウザ内で読み込み、ローソク足・出来高・移動平均を4列または6列で比較できます。">
+<!--HEAD-->
+<link rel="stylesheet" href="/stock-charts.css">
+<script src="/stock-charts.js" defer></script>
+</head>
+<body>
+<!--TOP-->
+<main>
+<div class="intro">
+ <div><p class="overline">JAPAN &nbsp; / &nbsp; DAILY</p><h1>日本株チャート一覧</h1></div>
+ <div class="outside"><span>日経225を <b>stock-life.net</b> で見る</span>
+  <a href="https://www.stock-life.net/theme/related/a101-nikkei225.html?size=4m4col" target="_blank" rel="noopener noreferrer" aria-label="日経225の4列一覧を外部サイトで開く"><i></i>4列 ↗</a>
+  <a href="https://www.stock-life.net/theme/related/a101-nikkei225.html?size=mini6" target="_blank" rel="noopener noreferrer" aria-label="日経225の6列一覧を外部サイトで開く"><i></i>6列 ↗</a>
+ </div>
+</div>
+<div id="options">
+ <div id="studies" role="group" aria-label="日足の表示指標">
+  <strong>表示指標</strong>
+  <div class="averages">
+   <label><input type="checkbox" id="ma" checked>MA</label>
+   <label><input type="checkbox" id="ma5" checked>5日</label>
+   <label><input type="checkbox" id="ma25" checked>25日</label>
+   <label><input type="checkbox" id="ma75" checked>75日</label>
+  </div>
+  <label><input type="checkbox" id="bb">BB <small>20日 ±2σ</small></label>
+  <label><input type="checkbox" id="rsi">RSI <small>14日</small></label>
+  <label><input type="checkbox" id="bias">乖離率 <small>25日</small></label>
+  <label><input type="checkbox" id="volume" checked>出来高</label>
+ </div>
+</div>
+<section id="local" aria-label="日足ファイルの読み込み">
+ <div id="drop">
+  <svg width="58" height="48" viewBox="0 0 58 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17v28m14-36v29M36 12v25M51 1v26"/><path fill="currentColor" d="M3 24h8v13H3zM32 19h8v10h-8zM47 6h8v15h-8z"/><path d="M17 14h8v17h-8z"/></svg>
+  <h2>手元の日足を並べて比較</h2>
+  <p>チェックした指標を全銘柄にまとめて表示します。読み込み後も切り替えられます。<br>パソコンでは4列・6列を選べます。狭い画面では列数を自動調整します。</p>
+  <button id="open" type="button" disabled>日足ファイルを選ぶ</button>
+  <p class="hint">CSV または日足一覧の HTML をここにドロップ</p>
+  <noscript>ファイルの読み込みには JavaScript が必要です。</noscript>
+ </div>
+ <p class="privacy">ファイルはこのタブ内だけで処理します。外部に送信せず、再読み込みで表示を消去します。</p>
+ <details><summary>読み込めるファイルと表示の見方</summary>
+ <p>CSV は先頭行に次の列名を付け、1銘柄につき1日1行で記入してください。列の順序は自由です。銘柄名と業種は省略できます。文字コードは UTF-8 または Shift_JIS、上限は32 MBです。</p>
+ <code>code,date,open,high,low,close,volume,name,sector</code>
+ <code>コード,日付,始値,高値,安値,終値,出来高,銘柄名,業種</code>
+ <p>日付は YYYY-MM-DD または YYYY/MM/DD 形式です。価格は円、出来高は株単位で、出来高の空欄は欠損として扱います。HTML は日足一覧の書き出し形式（eod データを含むもの）に対応します。</p>
+ <p>MA は終値の単純移動平均、BB は20日平均と上下2標準偏差のボリンジャーバンドです。RSI は14日間の値動きをもとにワイルダー方式で計算します。乖離率は（終値 ÷ 25日移動平均 − 1）× 100 です。MA を非表示にしても乖離率は表示できます。</p>
+ <p>日付は日本時間の取引日です。価格と分割調整はファイルの値をそのまま使います。他の銘柄にある日付が抜けている場合は空白になります。欠損または終値の35%以上の変動で指標の計算を区切ります。最新性や遅延は提供元でご確認ください。</p>
+ </details>
+</section>
+<input id="file" type="file" accept=".csv,.html,.htm" hidden>
+<p role="alert" id="error" hidden></p>
+<section id="viewer" aria-label="日足の比較" hidden>
+ <div class="tools">
+  <div class="group" id="columns" aria-label="列数" role="group"><button data-value="4" aria-pressed="true">4列</button><button data-value="6" aria-pressed="false">6列</button></div>
+  <div class="group" id="range" aria-label="表示期間" role="group"><button data-value="4" aria-pressed="true">4か月</button><button data-value="12" aria-pressed="false">1年</button></div>
+  <input type="search" id="filter" placeholder="コード・銘柄名・業種" aria-label="コード・銘柄名・業種で絞り込み" maxlength="60" autocomplete="off">
+  <div class="actions"><button id="replace">別のファイル</button><button id="clear">消去</button></div>
+ </div>
+ <div class="info"><strong id="count" role="status"></strong><span id="period"></span>
+  <span>価格（円）<span id="volumeUnit">・出来高（株）</span></span><span>— はデータ不足</span>
+ </div>
+ <p id="source"></p>
+ <p id="empty" hidden>該当する銘柄がありません。検索条件を変えてください。</p>
+ <div id="wall" data-columns="4"></div>
+</section>
+<template id="card"><article>
+ <div class="name"><strong></strong><h2></h2><small></small></div>
+ <div class="quote"><b></b><span></span><small></small></div>
+ <canvas></canvas><div class="values"></div><div class="detail"></div>
+</article></template>
+</main>
+<!--BOTTOM-->
+</body>
+</html>
