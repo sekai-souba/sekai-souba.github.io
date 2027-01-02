@@ -1,6 +1,6 @@
 // The parts every page shares: header with the menu, footer, and the places for advertisements.
 import {escape} from '../src/lib/card.mjs'
-export const menu=[['/','ホーム'],['/#major','主要指数'],['/#japan','日本'],['/#us','米国'],['/#europe','欧州'],['/#asia','アジア'],['/#fx','為替'],['/#commodities','商品'],['/#crypto','暗号資産'],['/#bonds','国債利回り'],['/interest-rate-gap/','日米金利差'],['/calendar/','経済指標'],['/daily.html','日次チャート'],['/#favorites','お気に入り']]
+export const menu=[['/','ホーム'],['/#major','主要指数'],['/#japan','日本'],['/stock-charts/','日本株チャート'],['/#us','米国'],['/#europe','欧州'],['/#asia','アジア'],['/#fx','為替'],['/#commodities','商品'],['/#crypto','暗号資産'],['/#bonds','国債利回り'],['/interest-rate-gap/','日米金利差'],['/calendar/','経済指標'],['/daily.html','日次チャート'],['/#favorites','お気に入り']]
 const logo='<svg viewBox="0 0 36 30" width="30" height="25" aria-hidden="true"><path d="M3 25V14M12 25V6M21 25V12M30 25V2" stroke="currentColor" stroke-width="5"/></svg>'
 export const header=here=>'<header class="site"><a class="brand" href="/">'+logo+'<span>世界の<em>相場</em></span></a><nav class="menu" aria-label="メニュー">'+
  menu.map(([to,name])=>'<a href="'+to+'"'+(to===here?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav><time class="clock" id="clock"></time></header>'
